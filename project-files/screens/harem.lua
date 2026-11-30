@@ -6,7 +6,7 @@ local S = {}
 
 local HINT = "▲▼ 选择　OK 查看　左右 页签"
 local MAX_ROW = 5
-local SY, RY, RH = 78, 100, 28   -- 标题 / 首行 / 行距
+local SY, RY, RH = 78, 104, 30   -- 标题 / 首行 / 行距
 
 local function safe(t)
   return type(t) == "table" and t or {}
@@ -20,14 +20,14 @@ local function draw_consorts(g, hits, rows, count, sel, x, w)
   for i = 1, math.min(count, #rows) do
     local r = rows[i] or {}
     local ry = RY + (i - 1) * RH
-    U.row(g, x, ry, w, 26, {
-      { s = tostring(r.name or "—"), w = 130 },
-      { s = tostring(r.title or (r.wife and "皇后" or "妃嫔")), w = 76 },
-      { s = "恩宠", w = 46 },
-      { s = string.rep("●", math.max(0, math.min(5, math.floor((tonumber(r.favor) or 0) / 20)))), w = 92 },
-      { s = "皇子 " .. tostring(r.son or 0), w = 92, align = "right" },
+    U.row(g, x, ry, w, 28, {
+      { s = tostring(r.name or "—"), w = 120 },
+      { s = tostring(r.title or (r.wife and "皇后" or "妃嫔")), w = 64 },
+      { s = "宠", w = 26 },
+      { s = string.rep("●", math.max(0, math.min(5, math.floor((tonumber(r.favor) or 0) / 20)))), w = 84 },
+      { s = "皇子 " .. tostring(r.son or 0), w = 96, align = "right" },
     }, { selected = (i == sel) })
-    U.rowhit(hits, x, ry, w, 26, "select", i)
+    U.rowhit(hits, x, ry, w, 28, "select", i)
   end
 end
 
@@ -72,6 +72,20 @@ function S.draw(ctx, g, V)
       tostring(cur.desc or cur.family or "礼部呈册，尚未详录家世。"),
       { size = "small" })
   else
+    -- 妃嫔少时补一张「侍寝档案」，免得中间空一大片
+    local dy = RY + math.min(MAX_ROW, #rows) * RH + 6
+    if #rows > 0 and dy + 70 < 246 then
+      local r = rows[sel] or {}
+      U.rect(g, x, dy, w, 240 - dy)
+      U.text(g, x + 10, dy + 18, tostring(r.name or ""), { size = "medium", maxw = 200 })
+      U.text(g, x + 10, dy + 42,
+        "位分 " .. tostring(r.title or (r.wife and "皇后" or "妃嫔")) ..
+        "　恩宠 " .. tostring(r.favor or 0) .. "　皇子 " .. tostring(r.son or 0),
+        { size = "small", maxw = w - 20 })
+      U.text(g, x + 10, dy + 62,
+        tostring(r.desc or r.note or "礼部册载：出身清白，性行温良。"),
+        { size = "small", maxw = w - 20 })
+    end
     draw_heirs(g, V, hits, heirs, x, w)
   end
 

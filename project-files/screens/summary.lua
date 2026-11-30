@@ -48,14 +48,14 @@ function S.draw(ctx, g, V)
   local res = gs.res or {}
   local dm = map_of(gs.month_effects)
 
-  U.text(g, x, 56, tostring(gs.era or "承平") .. " " .. tostring(gs.year or 1) ..
+  U.text(g, x, 78, tostring(gs.era or "承平") .. " " .. tostring(gs.year or 1) ..
     " 年 · " .. (U.MONTHS[tonumber(gs.month) or 1] or "正月"),
     { size = "medium", maxw = 300 })
-  U.text(g, x + w, 56, "月末结算", { size = "small", align = "right" })
+  U.text(g, x + w, 78, "月末结算", { size = "small", align = "right" })
 
   -- 左半：六维 + 健康
-  U.section(g, x, 82, 248, "六维")
-  local cy = 116
+  U.section(g, x, 106, 248, "六维")
+  local cy = 138
   for i = 1, #U.STATS do
     local s = U.STATS[i]
     line(g, x, 248, cy + (i - 1) * 26, s.label, dm[s.key], st[s.key])
@@ -63,7 +63,7 @@ function S.draw(ctx, g, V)
   line(g, x, 248, cy + #U.STATS * 26, "健康", dm.health, gs.health)
 
   -- 右半：国用
-  U.section(g, x + 264, 82, 260, "国用")
+  U.section(g, x + 264, 106, 260, "国用")
   for i = 1, #U.RES do
     local r = U.RES[i]
     line(g, x + 264, 260, cy + (i - 1) * 26, r.label, dm[r.key], res[r.key])

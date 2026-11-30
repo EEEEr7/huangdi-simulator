@@ -18,6 +18,24 @@ XTEINK X4（X4-Classic / X4-Pro）横屏 800×480 皇帝养成模拟器，XTApp 
 - X4-Classic：上下选择、左右切页签、OK 确认、BACK 返回
 - X4-Pro：触屏点按全部按钮/选项/页签；BACK 返回
 
+## 界面
+
+| 标题 | 朝会 |
+| --- | --- |
+| ![标题](docs/screens/01-title.png) | ![朝会](docs/screens/02-court.png) |
+
+| 诏令 | 后宫 |
+| --- | --- |
+| ![诏令](docs/screens/03-decree.png) | ![后宫](docs/screens/04-harem.png) |
+
+| 臣僚 | 军国 |
+| --- | --- |
+| ![臣僚](docs/screens/05-court-list.png) | ![军国](docs/screens/06-war.png) |
+
+| 月末结算 | 结局 |
+| --- | --- |
+| ![月末](docs/screens/07-summary.png) | ![结局](docs/screens/09-ending.png) |
+
 ## 目录
 
 - `project-files/`：可导入 Studio 的工程（manifest.json、index.lua、ui.lua、app/、screens/、lib/、assets/）

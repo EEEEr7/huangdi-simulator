@@ -118,8 +118,8 @@ function S.draw(ctx, g, V)
   if skey and V.A and V.A.has then has_scene = V.A.has(ctx, skey) end
   local tw = w - 24
   if has_scene then
-    U.scene(ctx, g, V, skey, x + w - 148, y + 36, 136, 76)
-    tw = w - 168
+    U.scene(ctx, g, V, skey, x + w - 204, y + 34, 192, 72)
+    tw = w - 220
   end
   U.body(g, x + 12, y + 36, tw, 66, body, { size = "medium" })
   U.hline(g, x + 8, y + 116, w - 16)

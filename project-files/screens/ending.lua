@@ -5,7 +5,8 @@ local S = {}
 
 local HINT = "OK 重新开始　BACK 回标题"
 local LABEL = {
-  victory = "中兴", collapse = "亡国", death = "寿终",
+  death_ill = "寿终", long_life = "寿终", rebellion = "民变", mutiny = "兵变",
+  prosper = "盛世", victory = "中兴", collapse = "亡国", death = "寿终",
   abdicate = "禅位", rebel = "民变", defeat = "兵败",
 }
 local VERDICT = {
