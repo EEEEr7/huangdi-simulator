@@ -4,7 +4,7 @@
 local U = require("ui")
 local S = {}
 
-local HINT = "▲▼ 选择　OK 查看　左右 页签"
+local HINT = "▲▼ 选择　画像 看立绘　左右 页签"
 local MAX_ROW = 5
 local SY, RY, RH = 78, 104, 30   -- 标题 / 首行 / 行距
 
@@ -91,13 +91,16 @@ function S.draw(ctx, g, V)
     draw_heirs(g, V, hits, heirs, x, w)
   end
 
-  local bw, gap = 168, 10
+  local bw, gap = 120, 8
   local bx = x
   local btns = {
     { label = picking and "选定" or "选秀", cmd = "ok", arg = picking and "pick_done" or "pick",
       selected = picking },
-    { label = "临幸", cmd = "ok", arg = "visit", disabled = #rows == 0 },
-    { label = "立储", cmd = "action", arg = "crown", disabled = #heirs == 0 },
+    { label = "临幸", cmd = "ok", arg = "visit", disabled = picking or #rows == 0 },
+    { label = "立储", cmd = "action", arg = "crown", disabled = picking or #heirs == 0 },
+    { label = "画像", cmd = "action",
+      arg = (picking and "person:v:" or "person:c:") .. tostring(sel),
+      disabled = #rows == 0 },
   }
   for i = 1, #btns do
     local b = btns[i]

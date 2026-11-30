@@ -3,7 +3,7 @@
 local U = require("ui")
 local S = {}
 
-local HINT = "▲▼ 选人　OK 查看　左右 页签"
+local HINT = "▲▼ 选人　画像 看立绘　左右 页签"
 local PER = 5
 local SY, RY = 78, 100
 
@@ -77,8 +77,12 @@ function S.draw(ctx, g, V)
   end
   U.button(g, x, 398, 180, 32, "开科取士", {})
   U.rowhit(hits, x, 398, 180, 32, "ok", "keju")
-  U.text(g, x + w, 414, "科举三年一次，亦可恩科。",
-    { size = "small", align = "right", valign = "middle", maxw = 300 })
+  U.button(g, x + 190, 398, 100, 32, "画像", { disabled = not ok })
+  if ok then
+    U.rowhit(hits, x + 190, 398, 100, 32, "action", "person:m:" .. tostring(sel))
+  end
+  U.text(g, x + w, 414, "三年一科，亦可恩科。",
+    { size = "small", align = "right", valign = "middle", maxw = 210 })
   return hits
 end
 

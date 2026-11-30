@@ -169,11 +169,11 @@ function G.new(opts)
     stats = { wang = 50, min = 50, jun = 50, wei = 50, cai = 50, de = 50 },
     res = { gold = 120, grain = 200, troops = 20, pop = 1000, corr = 50, tech = 30 },
     health = 90,
-    harem = { { name = "皇后", favor = 60, son = 0, wife = true } },
-    heirs = {}, court = { { name = "张居正", dept = "礼", loyalty = 70, skill = 60 } },
+    harem = { { name = "皇后", favor = 60, son = 0, wife = true, art = "c1" } },
+    heirs = {}, court = { { name = "张居正", dept = "吏", title = "首辅", loyalty = 70, skill = 60, art = "m1" } },
     edicts = {},
     flags = { keju_year = 1, deficit = false, deficit_gold = false, deficit_grain = false,
-      recent = {}, seen = {} },
+      recent = {}, seen = {}, art_c = 2, art_m = 2 },
     log = {}, rng = int(opts.seed, 12345), ended = nil, phase = "court",
     queue = {}, pending = nil, month_effects = {},
   }
@@ -411,11 +411,38 @@ function G.apply_decree(s, id)
 end
 
 -- ---------- 后宫 ----------
+-- 妃嫔立绘池 c1..c8：c1 预留给皇后，新人从第 2 张起轮转
+local function next_art(s, kind, pool, first)
+  first = first or 1
+  local key = kind == "c" and "art_c" or "art_m"
+  local cur = int(s.flags[key], first)
+  local span = pool - first + 1
+  local slot = first + ((cur - first) % span)
+  s.flags[key] = first + ((slot + 1 - first) % span)
+  return kind .. tostring(slot)
+end
+
+-- 大臣立绘按部院配人：兵部配武将、刑部配清官/老臣、礼部配文士/宗室……
+-- 每部两到三张备选，轮转使用，保证十张各有出场机会且不违和。
+local DEPT_ART = {
+  ["兵"] = { "m2", "m2", "m5" },
+  ["刑"] = { "m6", "m3", "m6" },
+  ["礼"] = { "m4", "m9", "m7" },
+  ["户"] = { "m1", "m10", "m1" },
+  ["吏"] = { "m3", "m5", "m9" },
+  ["工"] = { "m9", "m8", "m4" },
+}
+local function art_for_dept(s, dept)
+  local list = DEPT_ART[tostring(dept or "")] or { "m1", "m4", "m9" }
+  local i = int(s.flags.art_m, 1)
+  s.flags.art_m = i + 1
+  return list[((i - 1) % #list) + 1]
+end
 function G.harem_picks(s)
   local picks, used = {}, {}
   for i = 1, 3 do
     picks[i] = { name = take_name(s, "female", used), beauty = RNG.range(s, 40, 90),
-      talent = RNG.range(s, 30, 85), favor = 30 }
+      talent = RNG.range(s, 30, 85), favor = 30, art = next_art(s, "c", 8, 2) }
   end
   s.flags.harem_picks = picks
   return picks
@@ -426,7 +453,8 @@ function G.take_consort(s, i)
   if type(p) ~= "table" then return { ok = false, text = "无人可选。" } end
   if #s.harem >= 8 then return { ok = false, text = "后宫已满。" } end
   local c = { name = p.name, favor = 40, son = 0, wife = false,
-    beauty = int(p.beauty, 50), talent = int(p.talent, 50) }
+    beauty = int(p.beauty, 50), talent = int(p.talent, 50),
+    art = type(p.art) == "string" and p.art or next_art(s, "c", 8, 2) }
   s.harem[#s.harem + 1] = c
   table.remove(picks, idx)
   push_log(s, tostring(p.name) .. "入宫，封为嫔御。")
@@ -468,8 +496,9 @@ function G.open_keju(s)
   if s.flags.keju_last == int(s.year, 1) or int(s.res.gold, 0) < 8 then return nil end
   G.apply(s, { gold = -8 })
   s.flags.keju_last = int(s.year, 1)
-  local cand = { name = take_name(s, "male"), dept = DEPTS[RNG.range(s, 1, #DEPTS)],
-    skill = RNG.range(s, 40, 88), loyalty = RNG.range(s, 45, 85) }
+  local dept = DEPTS[RNG.range(s, 1, #DEPTS)]
+  local cand = { name = take_name(s, "male"), dept = dept,
+    skill = RNG.range(s, 40, 88), loyalty = RNG.range(s, 45, 85), art = art_for_dept(s, dept) }
   cand.hint = "才 " .. cand.skill .. " 忠 " .. cand.loyalty .. " · " .. cand.dept .. "部"
   s.flags.keju_candidate = cand
   push_log(s, "开科取士，" .. cand.name .. "擢为" .. cand.dept .. "部观政。")
@@ -479,7 +508,8 @@ function G.appoint(s, cand)
   if type(cand) ~= "table" or type(cand.name) ~= "string" then return { ok = false, text = "此人无名。" } end
   if #s.court >= 9 then return { ok = false, text = "朝列已满。" } end
   local c = { name = cand.name, dept = tostring(cand.dept or "吏"),
-    skill = clamp(int(cand.skill, 50), 0, 100), loyalty = clamp(int(cand.loyalty, 50), 0, 100) }
+    skill = clamp(int(cand.skill, 50), 0, 100), loyalty = clamp(int(cand.loyalty, 50), 0, 100),
+    art = type(cand.art) == "string" and cand.art or art_for_dept(s, cand.dept) }
   s.court[#s.court + 1] = c
   local text = "授" .. c.name .. "为" .. c.dept .. "部堂官。"
   push_log(s, text)

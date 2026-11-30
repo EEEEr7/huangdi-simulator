@@ -6,7 +6,7 @@
     "zh": "皇帝成长计划",
     "en": "Emperor Growth"
   },
-  "version": "1.1.1",
+  "version": "1.2.0",
   "author": "Er7",
   "description": "横屏皇帝养成模拟器：上朝理政、六部施政、后宫立储、科举取士、征伐四夷、天灾人祸，直至寿终或亡国，看你能留下怎样的本纪。",
   "entry": "index.lua",

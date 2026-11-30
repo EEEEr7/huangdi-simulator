@@ -268,6 +268,45 @@ local function do_action(arg)
     V.diff_index = tonumber(val) or 2
     return
   end
+  if kind == "person" then
+    local who, num = val:match("^(%a):(%d+)$")
+    local i = tonumber(num) or 1
+    local p
+    if who == "c" then
+      local r = (gs.harem or {})[i]
+      if type(r) == "table" then
+        local title = r.title or (r.wife and "皇后" or "妃嫔")
+        p = { kind = "c", name = tostring(r.name or ""), art = r.art or ("c" .. ((i - 1) % 8 + 1)),
+          sub = title .. " · 恩宠 " .. tostring(r.favor or 0),
+          lines = { { "位分", title }, { "恩宠", r.favor or 0 }, { "皇子", r.son or 0 },
+                    { "形容", (r.beauty and r.beauty > 65) and "明艳照人" or "温婉端静" } } }
+      end
+    elseif who == "v" then
+      local r = (V.candidates or {})[i]
+      if type(r) == "table" then
+        p = { kind = "c", name = tostring(r.name or ""), art = r.art or ("c" .. ((i - 1) % 8 + 1)),
+          title = "待选秀女",
+          sub = "容貌 " .. tostring(r.beauty or 0) .. " · 才情 " .. tostring(r.talent or 0),
+          lines = { { "容貌", r.beauty or 0 }, { "才情", r.talent or 0 }, { "出身", "礼部选送" } } }
+      end
+    else
+      local r = (gs.court or {})[i]
+      if type(r) == "table" then
+        p = { kind = "m", name = tostring(r.name or ""), art = r.art or ("m" .. ((i - 1) % 10 + 1)),
+          sub = tostring(r.dept or "") .. "部 · " .. tostring(r.title or "属官"),
+          lines = { { "部院", r.dept or "-" }, { "忠诚", r.loyalty or 0 },
+                    { "才具", r.skill or 0 }, { "差遣", r.title or "属官" } } }
+      end
+    end
+    if p then
+      V.person = p
+      V.prev_screen = V.screen
+      set_screen("person")
+    else
+      toast("查无此人。")
+    end
+    return
+  end
   if a == "help" then
     V.prev_screen = "title"
     set_screen("help")
@@ -548,7 +587,8 @@ function on_input(ctx, ev)
     elseif k == "down" then
       step_focus(1)
     elseif k == "left" or k == "right" then
-      if V.screen == "title" or V.screen == "help" or V.screen == "ending" then return true end
+      if V.screen == "title" or V.screen == "help" or V.screen == "ending"
+        or V.screen == "person" then return true end
       switch_tab(k == "right" and 1 or -1)
     elseif k == "ok" then
       confirm()
@@ -557,6 +597,8 @@ function on_input(ctx, ev)
         return true
       elseif V.screen == "help" then
         set_screen(V.prev_screen or "title")
+      elseif V.screen == "person" then
+        set_screen(V.prev_screen or "harem")
       else
         V.prev_screen = V.screen
         set_screen("title")

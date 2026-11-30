@@ -467,8 +467,10 @@ function U.page(ctx, g, V, o)
   g:clear(U.PAPER)
   local hits = {}
   if o.header ~= false then U.header(g, V and V.gs) end
-  U.vline(g, U.LEFT, U.TOP, U.H - U.TOP - U.BOT)
-  if o.sidebar ~= false then U.sidebar(ctx, g, V, o) end
+  if o.sidebar ~= false then
+    U.vline(g, U.LEFT, U.TOP, U.H - U.TOP - U.BOT)
+    U.sidebar(ctx, g, V, o)
+  end
   if o.tabs ~= false then
     local th = U.tabs(g, U.CX, U.TOP + 4, U.CW, o.tab or (V and V.tab) or (V and V.screen))
     for i = 1, #th do hits[#hits + 1] = th[i] end

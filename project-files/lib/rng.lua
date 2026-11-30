@@ -1,17 +1,17 @@
 -- lib/rng.lua：可重放的线性同余随机数（纯 Lua、纯整数、无 ctx）
--- 用法：state.rng 存种子，每次抽取原地写回，因此同一 state 序列可完整重放。
--- 概率一律用千分比整数，例如 RNG.chance(state, 300) = 30%。
+-- 设备 Lua 是 32 位整数，直接乘大常数会溢出；这里用 Park–Miller + Schrage 拆分，
+-- 所有中间乘积都小于 2^31，32 位/64 位结果一致。
 local RNG = {}
 
-local M = 2147483648 -- 2^31，模数
-local A = 1103515245
-local C = 12345
+local M = 2147483647 -- 2^31-1（梅森素数）
+local A = 16807
+local Q = 127773 -- M // A
+local R = 2836   -- M % A
 local DEFAULT_SEED = 12345
 
--- 把任意输入规整成 [1, M-1] 的整数种子
 local function norm(n)
   n = math.floor(tonumber(n) or DEFAULT_SEED) % M
-  if n <= 0 then n = n + M end
+  if n <= 0 then n = n + 1 end
   return n
 end
 
@@ -20,14 +20,18 @@ function RNG.set(state, seed)
   return state.rng
 end
 
+-- Schrage：x = A * (s % Q) - R * (s // Q)，负数补 M，不产生溢出
 function RNG.next(state)
   if type(state) ~= "table" then
     error("RNG.next: state 必须是表", 2)
   end
-  local r = norm(state.rng)
-  r = (A * r + C) % M -- 64 位 Lua 下 1103515245 * (2^31-1) 不溢出
-  state.rng = r
-  return r
+  local s = norm(state.rng)
+  local hi = s // Q
+  local lo = s % Q
+  local x = A * lo - R * hi
+  if x <= 0 then x = x + M end
+  state.rng = x
+  return x
 end
 
 -- perMille ∈ [0, 1000]，返回布尔；<=0 必假，>=1000 必真

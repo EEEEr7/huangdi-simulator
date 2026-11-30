@@ -192,6 +192,34 @@ do
   end
 end
 
+-- 11. 立绘分配：后宫 c1..c8、大臣 m1..m10 轮转，且能存档
+do
+  local s = G.new({ difficulty = 2, seed = 11 })
+  ck(s.harem[1].art == "c1", "开局：皇后有立绘 c1", tostring(s.harem[1].art))
+  ck(s.court[1].art == "m1", "开局：首辅有立绘 m1", tostring(s.court[1].art))
+  local picks = G.harem_picks(s)
+  local seen = {}
+  for i = 1, #picks do
+    local a = picks[i].art
+    ck(type(a) == "string" and a ~= "", "选秀：候选有立绘")
+    ck(seen[a] == nil, "选秀：同批候选不重脸", a)
+    seen[a] = true
+  end
+  local want = picks[1].art
+  local out = G.take_consort(s, 1)
+  ck(out.ok and s.harem[#s.harem].art == want, "入宫：立绘随人保存")
+  local cand = G.open_keju(s)
+  ck(type(cand) == "table" and type(cand.art) == "string", "科举：新科有立绘",
+    type(cand) == "table" and tostring(cand.art) or "nil")
+  if cand then
+    local ap = G.appoint(s, cand)
+    ck(ap.ok and s.court[#s.court].art == cand.art, "授官：立绘随人保存")
+  end
+  local s2 = G.deserialize(G.serialize(s))
+  ck(s2.harem[1].art == s.harem[1].art and s2.court[1].art == s.court[1].art,
+    "存档：立绘字段能读回")
+end
+
 print(string.format("== lib/game 月循环自检 ==  通过 %d / 失败 %d", pass, fail))
 for i = 1, #msgs do print("  FAIL " .. msgs[i]) end
 
