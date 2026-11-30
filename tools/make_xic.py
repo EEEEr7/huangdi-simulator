@@ -10,6 +10,7 @@ Floyd-Steinberg（强度 0.65、阈值 128）2 阶或 4 阶 -> 写预览 PNG -> 
 """
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 
@@ -120,11 +121,26 @@ def dither_4level(lum, w, h, threshold=128, strength=0.65):
     return px, [0, 85, 170, 255]
 
 
+def smooth_4level(lum, w, h, threshold=128):
+    """不抖动，直接量化到 0/85/170/255 四阶。
+
+    普通帧里固件会用 4×4 网点把四阶画出来；XIC 里若已经抖动过，会二次网点化产生摩尔纹，
+    所以游戏内 4 阶图应当用这种「平滑四阶」，让固件去网点化。
+    """
+    bias = 128 - threshold
+    step = 255 / 3
+    px = bytearray(w * h)
+    for i in range(w * h):
+        level = min(3, max(0, int((lum[i] + bias) / step + 0.5)))
+        px[i] = round(level * step)
+    return px, [0, 85, 170, 255]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("input")
     ap.add_argument("--size", required=True)
-    ap.add_argument("--mode", choices=["bw", "gray4"], default="bw")
+    ap.add_argument("--mode", choices=["bw", "gray4", "gray4smooth"], default="bw")
     ap.add_argument("--fit", choices=["cover", "contain"], default="cover")
     ap.add_argument("--trim", action="store_true")
     ap.add_argument("--preview")
@@ -141,6 +157,8 @@ def main():
     lum = luminance(img)
     if args.mode == "bw":
         px, levels = dither_1bpp(lum, size[0], size[1], args.threshold, args.strength)
+    elif args.mode == "gray4smooth":
+        px, levels = smooth_4level(lum, size[0], size[1], args.threshold)
     else:
         px, levels = dither_4level(lum, size[0], size[1], args.threshold, args.strength)
 
@@ -160,7 +178,6 @@ def main():
         sys.executable, PNG2XIC, "--mode", "bw" if args.mode == "bw" else "gray4",
         "--out-dir", stage, xic_png,
     ], check=True)
-    import shutil
     shutil.move(os.path.join(stage, stem + ".xic"), args.out)
     os.remove(xic_png)
     hist = {v: list(out.getdata()).count(v) for v in levels}
