@@ -35,8 +35,8 @@ function S.draw(ctx, g, V)
       local c = rows[i] or {}
       local ry = RY + (i - first) * U.ROWH
       U.row(g, x, ry, w, 26, {
-        { s = tostring(c.name or "—"), w = 112 },
-        { s = tostring(c.dept or "—"), w = 96 },
+        { s = tostring(c.name or "-"), w = 112 },
+        { s = tostring(c.dept or "-"), w = 96 },
         { s = "忠 " .. tostring(c.loyalty or 0), w = 84 },
         { s = "才 " .. tostring(c.skill or 0), w = 84 },
         { s = tostring(c.title or (c.chief and "主官" or "属官")), w = 60, align = "right" },
@@ -49,7 +49,7 @@ function S.draw(ctx, g, V)
   local c = rows[sel] or {}
   local by, bh = 252, 92
   U.rect(g, x, by, w, bh)
-  U.text(g, x + 12, by + 26, tostring(c.name or "—"),
+  U.text(g, x + 12, by + 26, tostring(c.name or "-"),
     { size = "medium", valign = "middle", maxw = 220 })
   U.text(g, x + w - 12, by + 26,
     tostring(c.dept or "") .. (c.title and (" · " .. tostring(c.title)) or ""),

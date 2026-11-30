@@ -21,7 +21,7 @@ local function draw_consorts(g, hits, rows, count, sel, x, w)
     local r = rows[i] or {}
     local ry = RY + (i - 1) * RH
     U.row(g, x, ry, w, 28, {
-      { s = tostring(r.name or "—"), w = 120 },
+      { s = tostring(r.name or "-"), w = 120 },
       { s = tostring(r.title or (r.wife and "皇后" or "妃嫔")), w = 64 },
       { s = "宠", w = 26 },
       { s = string.rep("●", math.max(0, math.min(5, math.floor((tonumber(r.favor) or 0) / 20)))), w = 84 },
@@ -40,8 +40,8 @@ local function draw_heirs(g, V, hits, heirs, x, w)
   for i = 1, math.min(3, #heirs) do
     local h = heirs[i] or {}
     U.text(g, x, 274 + (i - 1) * 22,
-      tostring(h.name or "—") .. "　" .. tostring(h.age or 0) .. " 岁　生母 " ..
-      tostring(h.mother or "—") .. "　才具 " .. tostring(h.intel or 0) ..
+      tostring(h.name or "-") .. "　" .. tostring(h.age or 0) .. " 岁　生母 " ..
+      tostring(h.mother or "-") .. "　才具 " .. tostring(h.intel or 0) ..
       (h.crown and "　【储君】" or ""),
       { size = "small", maxw = w - 160 })
   end
@@ -76,15 +76,17 @@ function S.draw(ctx, g, V)
     local dy = RY + math.min(MAX_ROW, #rows) * RH + 6
     if #rows > 0 and dy + 70 < 246 then
       local r = rows[sel] or {}
-      U.rect(g, x, dy, w, 240 - dy)
-      U.text(g, x + 10, dy + 18, tostring(r.name or ""), { size = "medium", maxw = 200 })
-      U.text(g, x + 10, dy + 42,
+      local box_h = 240 - dy
+      U.rect(g, x, dy, w, box_h)
+      local tw = w - 20
+      U.text(g, x + 10, dy + 16, tostring(r.name or ""), { size = "medium", maxw = tw })
+      U.text(g, x + 10, dy + 44,
         "位分 " .. tostring(r.title or (r.wife and "皇后" or "妃嫔")) ..
         "　恩宠 " .. tostring(r.favor or 0) .. "　皇子 " .. tostring(r.son or 0),
-        { size = "small", maxw = w - 20 })
-      U.text(g, x + 10, dy + 62,
+        { size = "small", maxw = tw })
+      U.text(g, x + 10, dy + 68,
         tostring(r.desc or r.note or "礼部册载：出身清白，性行温良。"),
-        { size = "small", maxw = w - 20 })
+        { size = "small", maxw = tw })
     end
     draw_heirs(g, V, hits, heirs, x, w)
   end

@@ -37,10 +37,10 @@ function S.draw(ctx, g, V)
     local s = tostring(it.name or d)
     local done = it.done == true
     U.row(g, x, U.ROWY + (i - first) * U.ROWH, w, 26, {
-      { s = tostring(i), w = 26, align = "right" },
-      { s = s, w = 114 },
-      { s = tostring(it.hint or ""), w = 296 },
-      { s = done and "已行" or tostring(it.tag or ""), w = 50, align = "right" },
+      { s = tostring(i), w = 20, align = "right" },
+      { s = s, w = 100 },
+      { s = tostring(it.hint or ""), w = 300 },
+      { s = done and "已行" or tostring(it.tag or ""), w = 56, align = "right" },
     }, { selected = (i == sel), disabled = done })
     U.rowhit(hits, x, U.ROWY + (i - first) * U.ROWH, w, 26, "select", i)
   end
@@ -49,14 +49,14 @@ function S.draw(ctx, g, V)
   local it = items[sel] or {}
   local bx, by, bw, bh = x, 226, w, 150
   U.rect(g, bx, by, bw, bh)
-  U.text(g, bx + 12, by + 26, tostring(it.name or NAMES[sel] or "—"),
+  U.text(g, bx + 12, by + 26, tostring(it.name or NAMES[sel] or "-"),
     { size = "medium", valign = "middle", maxw = 300 })
   U.text(g, bx + bw - 12, by + 26, tostring(it.tag or ""),
     { size = "small", align = "right", valign = "middle" })
   U.hline(g, bx + 8, by + 36, bw - 16)
   U.body(g, bx + 12, by + 48, bw - 24, 44,
     tostring(it.hint or "此诏内容待定，尚未载入本纪。"), { size = "small" })
-  U.text(g, bx + 12, by + 112,
+  U.text(g, bx + 12, by + 108,
     "常诏十六道 · 每页五行 · 第 " .. tostring((sel - 1) // PER + 1) ..
     " / " .. tostring(math.max(1, (n + PER - 1) // PER)) .. " 页",
     { size = "small" })

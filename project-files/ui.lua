@@ -343,7 +343,7 @@ end
 
 function U.delta(v)
   v = tonumber(v)
-  if not v or v == 0 then return "—" end
+  if not v or v == 0 then return "-" end
   if v > 0 then return "+" .. tostring(v) end
   return tostring(v)
 end

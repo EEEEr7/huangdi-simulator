@@ -34,34 +34,34 @@ function S.draw(ctx, g, V)
     local is_sel = (i == sel)
     local chance = tonumber(t.chance)
     U.row(g, x, ry, w, 28, {
-      { s = tostring(t.name or NAMES[i] or "—"), w = 96 },
-      { s = "敌众 " .. tostring(t.enemy or "—"), w = 96 },
+      { s = tostring(t.name or NAMES[i] or "-"), w = 96 },
+      { s = "敌众 " .. tostring(t.enemy or "-"), w = 96 },
       { s = chance and (tostring(chance) .. "%") or "未探", w = 52 },
-      { s = tostring(t.relation or "—"), w = 60, align = "right" },
+      { s = tostring(t.relation or "-"), w = 60, align = "right" },
     }, { selected = is_sel })
     U.rowhit(hits, x, ry, w, 28, "select", i)
   end
 
   -- 详情
   local t = rows[sel] or {}
-  local by, bh = 202, 130
+  local by, bh = 200, 150
   U.rect(g, x, by, w, bh)
-  U.text(g, x + 12, by + 24, tostring(t.name or "—") .. "　" ..
+  U.text(g, x + 12, by + 26, tostring(t.name or "-") .. "　" ..
     tostring(t.relation or ""), { size = "medium", valign = "middle", maxw = 300 })
-  U.text(g, x + w - 12, by + 24,
+  U.text(g, x + w - 12, by + 26,
     t.chance and ("胜算 " .. tostring(t.chance) .. "%") or "胜算未探",
     { size = "small", align = "right", valign = "middle" })
-  U.hline(g, x + 8, by + 34, w - 16)
-  U.body(g, x + 12, by + 42, w - 24, 46,
-    tostring(t.note or t.desc or "边关消息未至，敌情不明。可遣斥候探之。"),
-    { size = "small" })
+  U.hline(g, x + 8, by + 38, w - 16)
+  local note = tostring(t.note or t.desc or "")
+  if note == "" then note = "边关消息未至，敌情不明。可先遣使探之。" end
+  U.body(g, x + 12, by + 46, w - 24, 44, note, { size = "small" })
 
   local st, res = gs.stats or {}, gs.res or {}
   U.text(g, x + 12, by + 100,
     "兵力 " .. tostring(res.troops or 0) .. " 万　粮草 " .. tostring(res.grain or 0) ..
     " 万石　军心 " .. tostring(st.jun or 0),
     { size = "small", maxw = w - 24 })
-  U.text(g, x + 12, by + 118,
+  U.text(g, x + 12, by + 126,
     "库银 " .. tostring(res.gold or 0) .. " 万贯　民心 " .. tostring(st.min or 0) ..
     "　健康 " .. tostring(gs.health or 0),
     { size = "small", maxw = w - 24 })
@@ -74,10 +74,10 @@ function S.draw(ctx, g, V)
   }
   for i = 1, #btns do
     local bx = x + (i - 1) * (bw + gap)
-    U.button(g, bx, 344, bw, 34, btns[i].label, {})
-    U.rowhit(hits, bx, 344, bw, 34, "ok", btns[i].arg)
+    U.button(g, bx, 360, bw, 34, btns[i].label, {})
+    U.rowhit(hits, bx, 360, bw, 34, "ok", btns[i].arg)
   end
-  U.text(g, x, 396, "战端一开，非胜即负；和亲有岁币，戍边耗粮草。",
+  U.text(g, x, 404, "战端一开，非胜即负；和亲有岁币，戍边耗粮草。",
     { size = "small", maxw = w })
   return hits
 end

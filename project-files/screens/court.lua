@@ -70,7 +70,7 @@ local function draw_near(g, V, gs, x, w, y)
   local shown = 0
   for i = #log, math.max(1, #log - n + 1), -1 do
     local s = tostring(log[i])
-    U.text(g, x, y + 18 + shown * 20, s, { size = "small", maxw = w })
+    U.text(g, x, y + 18 + shown * 22, s, { size = "small", maxw = w })
     shown = shown + 1
     if shown >= n then break end
   end
@@ -110,7 +110,7 @@ function S.draw(ctx, g, V)
   if cur < 1 then cur = 1 end
   if #choices > 0 and cur > #choices then cur = #choices end
 
-  local card_h = 128 + #choices * 28
+  local card_h = 132 + #choices * 28
   U.card(g, x, y, w, card_h, tostring(ev.title or "奏折"), tostring(ev.tag or ""))
   local body = tostring(ev.text or ev.body or ev.desc or "")
   local skey = SCENE[tostring(ev.tag or "")]
@@ -121,16 +121,16 @@ function S.draw(ctx, g, V)
     U.scene(ctx, g, V, skey, x + w - 204, y + 34, 192, 72)
     tw = w - 220
   end
-  U.body(g, x + 12, y + 36, tw, 66, body, { size = "medium" })
-  U.hline(g, x + 8, y + 116, w - 16)
+  U.body(g, x + 12, y + 36, tw, 78, body, { size = "medium" })
+  U.hline(g, x + 8, y + 120, w - 16)
 
   for i = 1, #choices do
     local c = choices[i] or {}
-    local ry = y + 124 + (i - 1) * 28
-    local label = (NUM[i] or tostring(i)) .. "、" .. tostring(c.label or "—")
+    local ry = y + 128 + (i - 1) * 28
+    local label = (NUM[i] or tostring(i)) .. "、" .. tostring(c.label or "-")
     U.row(g, x + 8, ry, w - 16, 26, {
-      { s = label, w = 344 },
-      { s = tostring(c.hint or c.cost or ""), w = 148, align = "right" },
+      { s = label, w = 240 },
+      { s = tostring(c.hint or c.cost or ""), w = 250, align = "right" },
     }, { selected = (cur == i) })
     U.rowhit(hits, x + 8, ry, w - 16, 26, "select", i)
   end
