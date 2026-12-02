@@ -433,9 +433,24 @@ end
 -- 左栏：立绘 176×220 + 姓名/年号 + 六维条 96×8
 function U.sidebar(ctx, g, V, o)
   o = o or {}
+  local side = V and V.side
+  local px, py, pw, ph = 36, 52, 176, 220
+  if type(side) == "table" then
+    U.portrait(ctx, g, V, side.art or "p_emp", px, py, pw, ph)
+    U.text(g, 12, 276, tostring(side.name or "—"), { size = "medium", maxw = 216 })
+    U.text(g, 12, 302, tostring(side.sub or ""), { size = "small", maxw = 216 })
+    U.hline(g, 12, 326, 216)
+    local fs = U.font("small")
+    local stats = side.stats or {}
+    for i = 1, math.min(#stats, 3) do
+      local y = 342 + (i - 1) * 28
+      U.text(g, 12, y, tostring(stats[i][1]), { font = fs, valign = "middle", maxw = 90 })
+      U.text(g, 112, y, tostring(stats[i][2]), { font = fs, valign = "middle", maxw = 116 })
+    end
+    return
+  end
   local gs = (V and V.gs) or {}
   local st = gs.stats or {}
-  local px, py, pw, ph = 36, 52, 176, 220
   local key = o.portrait
   if not key then
     key = (tonumber(gs.age) or 16) >= 55 and "p_emp_old" or "p_emp"

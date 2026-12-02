@@ -12,7 +12,7 @@ local function safe(t)
   return type(t) == "table" and t or {}
 end
 
-local function draw_consorts(g, hits, rows, count, sel, x, w)
+local function draw_consorts(g, hits, rows, count, sel, x, w, picking)
   if #rows == 0 then
     U.empty(g, x, RY, w, 26 * count, count > 0 and "后宫虚位，尚待选秀。" or "（无）")
     return
@@ -20,13 +20,24 @@ local function draw_consorts(g, hits, rows, count, sel, x, w)
   for i = 1, math.min(count, #rows) do
     local r = rows[i] or {}
     local ry = RY + (i - 1) * RH
-    U.row(g, x, ry, w, 28, {
-      { s = tostring(r.name or "-"), w = 120 },
-      { s = tostring(r.title or (r.wife and "皇后" or "妃嫔")), w = 64 },
-      { s = "宠", w = 26 },
-      { s = string.rep("●", math.max(0, math.min(5, math.floor((tonumber(r.favor) or 0) / 20)))), w = 84 },
-      { s = "皇子 " .. tostring(r.son or 0), w = 96, align = "right" },
-    }, { selected = (i == sel) })
+    local cells
+    if picking then
+      cells = {
+        { s = tostring(r.name or "-"), w = 120 },
+        { s = "容 " .. tostring(r.beauty or 0), w = 84 },
+        { s = "才 " .. tostring(r.talent or 0), w = 84 },
+        { s = "秀女", w = 96, align = "right" },
+      }
+    else
+      cells = {
+        { s = tostring(r.name or "-"), w = 120 },
+        { s = tostring(r.title or (r.wife and "皇后" or "妃嫔")), w = 64 },
+        { s = "宠", w = 26 },
+        { s = string.rep("●", math.max(0, math.min(5, math.floor((tonumber(r.favor) or 0) / 20)))), w = 84 },
+        { s = "皇子 " .. tostring(r.son or 0), w = 96, align = "right" },
+      }
+    end
+    U.row(g, x, ry, w, 28, cells, { selected = (i == sel) })
     U.rowhit(hits, x, ry, w, 28, "select", i)
   end
 end
@@ -62,7 +73,7 @@ function S.draw(ctx, g, V)
   if #rows > 0 and sel > #rows then sel = #rows end
 
   U.section(g, x, SY, w, picking and "待选秀女" or "六宫")
-  draw_consorts(g, hits, rows, MAX_ROW, sel, x, w)
+  draw_consorts(g, hits, rows, MAX_ROW, sel, x, w, picking)
 
   local heirs = safe(gs.heirs)
   if picking then

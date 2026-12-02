@@ -31,6 +31,10 @@ local function save()
   if ctx_ and gs then Store.save(ctx_, gs) end
 end
 
+local function n0(v)
+  return tostring(math.floor((tonumber(v) or 0) + 0.5))
+end
+
 local function set_screen(name)
   V.screen = name
   if tab_at(name) > 0 then V.tab = name end
@@ -93,11 +97,51 @@ local function snapshot()
     for i = 1, #list do out[i] = war_row(list[i]) end
     v.war_targets = out
   end
+  -- 左栏：后宫/臣僚屏跟随当前选中的人，其余屏用皇帝六维
+  v.side = nil
+  local sel = tonumber(V.cursor) or 1
+  if V.screen == "harem" then
+    local rows = (V.sub == "pick" and V.candidates) or gs.harem or {}
+    local p = rows[sel]
+    if type(p) == "table" then
+      local st = {}
+      if V.sub == "pick" then
+        st[#st + 1] = { "容貌", n0(p.beauty) }
+        st[#st + 1] = { "才情", n0(p.talent) }
+        st[#st + 1] = { "出身", "礼部选送" }
+      else
+        st[#st + 1] = { "位分", tostring(p.title or (p.wife and "皇后" or "妃嫔")) }
+        st[#st + 1] = { "恩宠", n0(p.favor) }
+        st[#st + 1] = { "子嗣", tostring(p.sons or p.son or 0) }
+      end
+      v.side = {
+        art = p.art,
+        name = tostring(p.name or "—"),
+        sub = (V.sub == "pick") and "待选秀女" or (p.wife and "中宫" or "后宫"),
+        stats = st,
+      }
+    end
+  elseif V.screen == "court_list" then
+    local c = (gs.court or {})[sel]
+    if type(c) == "table" then
+      v.side = {
+        art = c.art,
+        name = tostring(c.name or "—"),
+        sub = tostring(c.dept or "吏") .. "部",
+        stats = {
+          { "忠诚", n0(c.loyalty) },
+          { "才具", n0(c.skill) },
+          { "差遣", tostring(c.title or "堂官") },
+        },
+      }
+    end
+  end
   return v
 end
 
 local function refresh()
   V.gs = snapshot()
+  V.side = V.gs and V.gs.side
   V.A = A
   V.U = U
 end
