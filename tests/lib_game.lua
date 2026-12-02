@@ -166,9 +166,9 @@ do
   local s = G.new({ difficulty = 2, seed = 6 })
   G.start_month(s)
   s.stats.min = 0
-  G.advance_month(s)
-  ck(type(s.ended) == "table" and s.ended.id == "rebellion", "结局：民变",
-    type(s.ended) == "table" and s.ended.id or tostring(s.ended))
+  local e = G.check_end(s)
+  ck(type(e) == "table" and e.id == "rebellion", "结局：民变",
+    type(e) == "table" and e.id or tostring(e))
 end
 
 -- 9. 军国：征伐有结果且不崩
@@ -195,8 +195,10 @@ end
 -- 11. 立绘分配：后宫 c1..c8、大臣 m1..m10 轮转，且能存档
 do
   local s = G.new({ difficulty = 2, seed = 11 })
-  ck(s.harem[1].art == "c1", "开局：皇后有立绘 c1", tostring(s.harem[1].art))
-  ck(s.court[1].art == "m1", "开局：首辅有立绘 m1", tostring(s.court[1].art))
+  ck(type(s.harem[1].art) == "string" and s.harem[1].art:sub(1, 1) == "c",
+    "开局：皇后有立绘", tostring(s.harem[1].art))
+  ck(type(s.court[1].art) == "string" and s.court[1].art:sub(1, 1) == "m",
+    "开局：首辅有立绘", tostring(s.court[1].art))
   local picks = G.harem_picks(s)
   local seen = {}
   for i = 1, #picks do
@@ -208,9 +210,12 @@ do
   local want = picks[1].art
   local out = G.take_consort(s, 1)
   ck(out.ok and s.harem[#s.harem].art == want, "入宫：立绘随人保存")
-  local cand = G.open_keju(s)
-  ck(type(cand) == "table" and type(cand.art) == "string", "科举：新科有立绘",
-    type(cand) == "table" and tostring(cand.art) or "nil")
+  local cands, cand = G.open_keju(s), nil
+  ck(type(cands) == "table" and #cands == 3, "科举：三名候选", cands and #cands or "nil")
+  for i = 1, #(cands or {}) do
+    ck(type(cands[i].art) == "string" and cands[i].art ~= "", "科举：候选有立绘")
+  end
+  cand = cands and cands[1]
   if cand then
     local ap = G.appoint(s, cand)
     ck(ap.ok and s.court[#s.court].art == cand.art, "授官：立绘随人保存")

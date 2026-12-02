@@ -4,7 +4,7 @@
 local U = require("ui")
 local S = {}
 
-local HINT = "▲▼ 选择　画像 看立绘　左右 页签"
+local HINT = "▲▼ 选择　名册 看全量　左右 页签"
 local MAX_ROW = 5
 local SY, RY, RH = 78, 104, 30   -- 标题 / 首行 / 行距
 
@@ -17,8 +17,11 @@ local function draw_consorts(g, hits, rows, count, sel, x, w, picking)
     U.empty(g, x, RY, w, 26 * count, count > 0 and "后宫虚位，尚待选秀。" or "（无）")
     return
   end
-  for i = 1, math.min(count, #rows) do
-    local r = rows[i] or {}
+  local first = ((sel - 1) // count) * count + 1
+  local last = math.min(first + count - 1, #rows)
+  for gi = first, last do
+    local i = gi - first + 1
+    local r = rows[gi] or {}
     local ry = RY + (i - 1) * RH
     local cells
     if picking then
@@ -37,8 +40,8 @@ local function draw_consorts(g, hits, rows, count, sel, x, w, picking)
         { s = "皇子 " .. tostring(r.son or 0), w = 96, align = "right" },
       }
     end
-    U.row(g, x, ry, w, 28, cells, { selected = (i == sel) })
-    U.rowhit(hits, x, ry, w, 28, "select", i)
+    U.row(g, x, ry, w, 28, cells, { selected = (gi == sel) })
+    U.rowhit(hits, x, ry, w, 28, "select", gi)
   end
 end
 
@@ -84,25 +87,27 @@ function S.draw(ctx, g, V)
       { size = "small" })
   else
     -- 妃嫔少时补一张「侍寝档案」，免得中间空一大片
-    local dy = RY + math.min(MAX_ROW, #rows) * RH + 6
-    if #rows > 0 and dy + 70 < 246 then
+    local dy = RY + math.min(MAX_ROW, #rows) * RH + 4
+    if #rows > 0 and dy < 232 then
       local r = rows[sel] or {}
-      local box_h = 240 - dy
+      local box_h = math.min(96, 240 - dy)
       U.rect(g, x, dy, w, box_h)
       local tw = w - 20
-      U.text(g, x + 10, dy + 16, tostring(r.name or ""), { size = "medium", maxw = tw })
-      U.text(g, x + 10, dy + 44,
+      U.text(g, x + 10, dy + 18, tostring(r.name or ""), { size = "medium", maxw = tw })
+      U.text(g, x + 10, dy + 42,
         "位分 " .. tostring(r.title or (r.wife and "皇后" or "妃嫔")) ..
         "　恩宠 " .. tostring(r.favor or 0) .. "　皇子 " .. tostring(r.son or 0),
         { size = "small", maxw = tw })
-      U.text(g, x + 10, dy + 68,
-        tostring(r.desc or r.note or "礼部册载：出身清白，性行温良。"),
-        { size = "small", maxw = tw })
+      if box_h >= 84 then
+        U.text(g, x + 10, dy + 64,
+          tostring(r.desc or r.note or "礼部册载：出身清白，性行温良。"),
+          { size = "small", maxw = tw })
+      end
     end
     draw_heirs(g, V, hits, heirs, x, w)
   end
 
-  local bw, gap = 120, 8
+  local bw, gap = 100, 6
   local bx = x
   local btns = {
     { label = picking and "选定" or "选秀", cmd = "ok", arg = picking and "pick_done" or "pick",
@@ -112,6 +117,7 @@ function S.draw(ctx, g, V)
     { label = "画像", cmd = "action",
       arg = (picking and "person:v:" or "person:c:") .. tostring(sel),
       disabled = #rows == 0 },
+    { label = "名册", cmd = "action", arg = "roster:fei", disabled = picking },
   }
   for i = 1, #btns do
     local b = btns[i]
@@ -120,7 +126,8 @@ function S.draw(ctx, g, V)
     if not b.disabled then U.rowhit(hits, bx, by, bw, 34, b.cmd, b.arg) end
     bx = bx + bw + gap
   end
-  U.text(g, x, 404, picking and "选秀一次，后宫添一人。" or "恩宠、子嗣、储位，皆在人心。",
+  U.text(g, x, 404, picking and "选秀一次，后宫添一人。"
+    or ("在宫 " .. tostring(#rows) .. " 人 · 名册三百，可自选入。"),
     { size = "small", valign = "middle", maxw = 360 })
   return hits
 end

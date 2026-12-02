@@ -2,7 +2,9 @@
 -- 数值口径见 docs/01-design.md §2/§3；小数公式改整数等价式，万贯/万石四舍五入。
 -- 存档不含浮点：数值一律 int()，save_view 输出可 JSON 化的纯表（无函数/无环、深度≤6）。
 local RNG = require("lib.rng")
+local ROSTER = require("lib.roster")
 local G = {}
+local COURT_MAX, HAREM_MAX = 12, 48
 local STAT_KEYS = { "wang", "min", "jun", "wei", "cai", "de" }
 local RES_KEYS = { "gold", "grain", "troops", "pop", "corr", "tech" }
 local LABEL = { wang = "国势", min = "民心", jun = "军心", wei = "威望", cai = "才略", de = "德行" }
@@ -158,6 +160,52 @@ local function ending(id)
   return { id = id, title = END_T[id] or id, text = END_X[id] or "朕崩于位，社稷易主。" }
 end
 
+-- ---------- 名册 ↔ 朝/宫 条目 ----------
+local function court_entry(e, title)
+  if type(e) ~= "table" then return nil end
+  return { id = e.id, name = e.name, dept = e.dept, title = title or e.office or "",
+    art = e.art, loyalty = e.loyalty, skill = e.ability, wisdom = e.wisdom,
+    martial = e.martial, integrity = e.integrity, faction = e.faction }
+end
+local function consort_entry(e, title, wife)
+  if type(e) ~= "table" then return nil end
+  return { id = e.id, name = e.name, title = title or e.rank or "才人",
+    favor = wife and 60 or 40, son = 0, wife = wife == true, art = e.art,
+    beauty = e.beauty, talent = e.talent, virtue = e.virtue, wit = e.wit }
+end
+local function in_court(s, id)
+  for _, c in ipairs(s.court or {}) do if c.id == id then return true end end
+  return false
+end
+local function in_harem(s, id)
+  for _, c in ipairs(s.harem or {}) do if c.id == id then return true end end
+  return false
+end
+local function mark_used(s, id) s.flags.used = s.flags.used or {}; s.flags.used[id] = true end
+local function used(s, id) return s.flags and s.flags.used and s.flags.used[id] == true end
+
+-- 开局朝班：名册里找得到就用名册，找不到退回首个文臣；缺位由征辟补
+local STARTERS = {
+  { "张居正", "首辅", "吏" }, { "于谦", "兵部尚书", "兵" }, { "海瑞", "刑部主事", "刑" },
+  { "徐阶", "次辅", "礼" }, { "戚继光", "总兵", "军" }, { "宋应星", "工部主事", "工" },
+}
+local function starter_court()
+  local list = {}
+  for _, it in ipairs(STARTERS) do
+    local e = ROSTER.find(it[1])
+    if not e then
+      local pool = ROSTER.list((it[3] == "军") and "wu" or "wen")
+      e = pool[#list + 1] or pool[1]
+    end
+    local c = court_entry(e, it[2])
+    if c then
+      if it[3] == "军" then c.dept = "军" end
+      list[#list + 1] = c
+    end
+  end
+  return list
+end
+
 -- ---------- 开局 ----------
 -- opts = { difficulty = 1..3, era = "承平", seed = 整数, age = 16 }
 function G.new(opts)
@@ -169,14 +217,19 @@ function G.new(opts)
     stats = { wang = 50, min = 50, jun = 50, wei = 50, cai = 50, de = 50 },
     res = { gold = 120, grain = 200, troops = 20, pop = 1000, corr = 50, tech = 30 },
     health = 90,
-    harem = { { name = "皇后", favor = 60, son = 0, wife = true, art = "c1" } },
-    heirs = {}, court = { { name = "张居正", dept = "吏", title = "首辅", loyalty = 70, skill = 60, art = "m1" } },
+    harem = {}, heirs = {}, court = {},
     edicts = {},
     flags = { keju_year = 1, deficit = false, deficit_gold = false, deficit_grain = false,
       recent = {}, seen = {}, art_c = 2, art_m = 2 },
     log = {}, rng = int(opts.seed, 12345), ended = nil, phase = "court",
     queue = {}, pending = nil, month_effects = {},
   }
+  s.court = starter_court()
+  local q = ROSTER.find("长孙无垢") or ROSTER.list("fei")[1]
+  local qc = consort_entry(q, "皇后", true)
+  if qc then s.harem[1] = qc end
+  for _, c in ipairs(s.court) do mark_used(s, c.id) end
+  if qc then mark_used(s, qc.id) end
   RNG.set(s, s.rng)
   push_log(s, date_text(s) .. "，朕登基，改元" .. s.era .. "。")
   return s
@@ -224,8 +277,8 @@ end
 local function upkeep_of(s) return round_div(int(s.res.troops, 0) * 16, 10) end
 local function grain_in_of(s) -- 粮入：每月 pop*0.05*min/100；九、十月秋收再加 0.15 份
   local pop, minv, m = int(s.res.pop, 0), int(s.stats.min, 0), int(s.month, 1)
-  local g = pop * 5 * minv // 10000
-  if m == 9 or m == 10 then g = g + pop * 15 * minv // 10000 end
+  local g = pop * 8 * minv // 10000
+  if m == 9 or m == 10 then g = g + pop * 22 * minv // 10000 end
   return g
 end
 function G.preview(s)
@@ -321,6 +374,30 @@ function G.resolve_issue(s, event, idx)
   return out
 end
 
+-- ---------- 朝臣月效 ----------
+-- 六部与军府各按主官才具给出小额月产出，避免十二员朝臣只是摆设。
+function G.court_effect(s)
+  local n = 0
+  for _, c in ipairs(s.court or {}) do
+    local skill, mart, wis, inte = int(c.skill, 50), int(c.martial, 20), int(c.wisdom, 50), int(c.integrity, 50)
+    local d = tostring(c.dept or "")
+    if d == "吏" then G.apply(s, { corr = 1 + skill // 60 })
+    elseif d == "户" then G.apply(s, { gold = 1 + skill // 25 })
+    elseif d == "礼" then G.apply(s, { wei = 1 + wis // 80 })
+    elseif d == "兵" then G.apply(s, { troops = 1 + mart // 30 })
+    elseif d == "刑" then G.apply(s, { corr = skill // 50, min = 1 })
+    elseif d == "工" then G.apply(s, { tech = 1 + wis // 60 })
+    elseif d == "军" then G.apply(s, { troops = 2 + mart // 25 })
+    end
+    if inte < 35 and RNG.chance(s, 120) then
+      c.loyalty = clamp(int(c.loyalty, 50) - 3, 0, 100)
+    elseif inte >= 70 and int(c.loyalty, 50) >= 80 and RNG.chance(s, 200) then
+      c.loyalty = clamp(int(c.loyalty, 50) + 2, 0, 100)
+    end
+    n = n + 1
+  end
+  return n
+end
 -- ---------- 月循环 ----------
 local function settle(s)
   s.month_effects = {}
@@ -331,7 +408,10 @@ local function settle(s)
   s.flags.deficit_grain = int(s.res.grain, 0) < 0
   s.flags.deficit = s.flags.deficit_gold or s.flags.deficit_grain
   if s.flags.deficit_gold then G.apply(s, { min = -2, wang = -1 }) end
-  if s.flags.deficit_grain then G.apply(s, { min = -3, jun = -3 }) end
+  if s.flags.deficit_grain then G.apply(s, { min = -2, jun = -1 }) end
+  if int(s.res.gold, 0) < 0 then s.res.gold = 0 end
+  if int(s.res.grain, 0) < 0 then s.res.grain = 0 end
+  G.court_effect(s)
   G.apply(s, { health = -(1 + int(s.age, 16) // 20) })
   if int(s.health, 0) > 0 and int(s.health, 0) < 60 then G.apply(s, { health = 1 }) end -- 太医调养
 end
@@ -438,11 +518,32 @@ local function art_for_dept(s, dept)
   s.flags.art_m = i + 1
   return list[((i - 1) % #list) + 1]
 end
+-- 从名册抽 3 位未入宫的秀女
+local function draw_from(s, role, n, blocked)
+  local pool = {}
+  for _, e in ipairs(ROSTER.list(role)) do
+    if not blocked(s, e) then pool[#pool + 1] = e end
+  end
+  local out = {}
+  for _ = 1, n do
+    if #pool == 0 then break end
+    local i = RNG.range(s, 1, #pool)
+    out[#out + 1] = table.remove(pool, i)
+  end
+  return out
+end
 function G.harem_picks(s)
-  local picks, used = {}, {}
-  for i = 1, 3 do
-    picks[i] = { name = take_name(s, "female", used), beauty = RNG.range(s, 40, 90),
-      talent = RNG.range(s, 30, 85), favor = 30, art = next_art(s, "c", 8, 2) }
+  local picked = draw_from(s, "fei", 3, function(st, e)
+    return in_harem(st, e.id) or used(st, e.id)
+  end)
+  local picks = {}
+  for i, e in ipairs(picked) do
+    local c = consort_entry(e)
+    if c then
+      c.favor = 30
+      c.hint = "容 " .. c.beauty .. " 才 " .. c.talent .. " · " .. tostring(e.family or "")
+      picks[i] = c
+    end
   end
   s.flags.harem_picks = picks
   return picks
@@ -451,14 +552,27 @@ function G.take_consort(s, i)
   local picks, idx = s.flags.harem_picks or {}, int(i, 0)
   local p = picks[idx]
   if type(p) ~= "table" then return { ok = false, text = "无人可选。" } end
-  if #s.harem >= 8 then return { ok = false, text = "后宫已满。" } end
-  local c = { name = p.name, favor = 40, son = 0, wife = false,
-    beauty = int(p.beauty, 50), talent = int(p.talent, 50),
-    art = type(p.art) == "string" and p.art or next_art(s, "c", 8, 2) }
-  s.harem[#s.harem + 1] = c
+  if #s.harem >= HAREM_MAX then return { ok = false, text = "后宫已满（" .. HAREM_MAX .. " 人）。" } end
+  p.favor, p.son, p.wife = 40, 0, false
+  s.harem[#s.harem + 1] = p
   table.remove(picks, idx)
-  push_log(s, tostring(p.name) .. "入宫，封为嫔御。")
-  return { ok = true, text = "纳" .. tostring(p.name) .. "入宫。", consort = c }
+  mark_used(s, p.id)
+  push_log(s, tostring(p.name) .. "入宫，封为" .. tostring(p.title or "嫔御") .. "。")
+  return { ok = true, text = "纳" .. tostring(p.name) .. "入宫。", consort = p }
+end
+-- 名册直选：从名册把人纳入后宫（不经选秀候选）
+function G.take_consort_id(s, id)
+  local e = ROSTER.get(id)
+  if not e or e.role ~= "fei" then return { ok = false, text = "名册中无此女。" } end
+  if in_harem(s, e.id) then return { ok = false, text = "此人已在宫。" } end
+  if #s.harem >= HAREM_MAX then return { ok = false, text = "后宫已满（" .. HAREM_MAX .. " 人）。" } end
+  local c = consort_entry(e)
+  if not c then return { ok = false, text = "名册中无此女。" } end
+  c.favor, c.son, c.wife = 40, 0, false
+  s.harem[#s.harem + 1] = c
+  mark_used(s, e.id)
+  push_log(s, tostring(c.name) .. "入宫，封为" .. tostring(c.title or "嫔御") .. "。")
+  return { ok = true, text = "纳" .. tostring(c.name) .. "入宫。", consort = c }
 end
 -- 临幸：健康 -2（Lead 定稿）、favor +8、按 favor 判定子嗣
 function G.visit(s, i)
@@ -496,25 +610,77 @@ function G.open_keju(s)
   if s.flags.keju_last == int(s.year, 1) or int(s.res.gold, 0) < 8 then return nil end
   G.apply(s, { gold = -8 })
   s.flags.keju_last = int(s.year, 1)
-  local dept = DEPTS[RNG.range(s, 1, #DEPTS)]
-  local cand = { name = take_name(s, "male"), dept = dept,
-    skill = RNG.range(s, 40, 88), loyalty = RNG.range(s, 45, 85), art = art_for_dept(s, dept) }
-  cand.hint = "才 " .. cand.skill .. " 忠 " .. cand.loyalty .. " · " .. cand.dept .. "部"
-  s.flags.keju_candidate = cand
-  push_log(s, "开科取士，" .. cand.name .. "擢为" .. cand.dept .. "部观政。")
-  return cand
+  local picked = draw_from(s, "wen", 3, function(st, e)
+    return in_court(st, e.id) or used(st, e.id)
+  end)
+  local cands = {}
+  for _, e in ipairs(picked) do
+    local c = court_entry(e, e.office)
+    if c then
+      c.hint = "才 " .. c.skill .. " 智 " .. c.wisdom .. " 忠 " .. c.loyalty ..
+        " · " .. tostring(c.dept) .. "部"
+      c.id, c.name = e.id, e.name
+      c.bio, c.origin, c.age = e.bio, e.origin, e.age
+      cands[#cands + 1] = c
+    end
+  end
+  s.flags.keju_candidates = cands
+  s.flags.keju_candidate = cands[1]
+  push_log(s, "开科取士，得俊彦 " .. tostring(#cands) .. " 人。")
+  return cands
 end
 function G.appoint(s, cand)
+  if type(cand) == "number" then cand = (s.flags.keju_candidates or {})[cand] end
   if type(cand) ~= "table" or type(cand.name) ~= "string" then return { ok = false, text = "此人无名。" } end
-  if #s.court >= 9 then return { ok = false, text = "朝列已满。" } end
-  local c = { name = cand.name, dept = tostring(cand.dept or "吏"),
-    skill = clamp(int(cand.skill, 50), 0, 100), loyalty = clamp(int(cand.loyalty, 50), 0, 100),
-    art = type(cand.art) == "string" and cand.art or art_for_dept(s, cand.dept) }
+  if #s.court >= COURT_MAX then return { ok = false, text = "朝列已满（" .. COURT_MAX .. " 员）。" } end
+  local c = {}
+  for k, v in pairs(cand) do c[k] = v end
+  c.hint = nil
+  c.dept = tostring(c.dept or "吏")
+  c.loyalty = clamp(int(c.loyalty, 50), 0, 100)
+  c.skill = clamp(int(c.skill, 50), 0, 100)
   s.court[#s.court + 1] = c
-  local text = "授" .. c.name .. "为" .. c.dept .. "部堂官。"
+  mark_used(s, c.id or "")
+  local list = s.flags.keju_candidates
+  if type(list) == "table" then
+    for i = #list, 1, -1 do if list[i].id == c.id or list[i].name == c.name then table.remove(list, i) end end
+    s.flags.keju_candidate = list[1]
+  end
+  local text = "授" .. tostring(c.name) .. "为" .. c.dept .. "部堂官。"
   push_log(s, text)
   return { ok = true, text = text, court = c }
 end
+-- 征辟名册中任一人入朝（耗银 5）
+function G.recruit(s, id)
+  local e = ROSTER.get(id)
+  if not e or e.role == "fei" then return { ok = false, text = "名册中无此人。" } end
+  if in_court(s, e.id) then return { ok = false, text = "此人已在朝。" } end
+  if #s.court >= COURT_MAX then return { ok = false, text = "朝列已满（" .. COURT_MAX .. " 员）。" } end
+  if int(s.res.gold, 0) < 5 then return { ok = false, text = "银两不足（需 5 万贯）。" } end
+  G.apply(s, { gold = -5 })
+  local c = court_entry(e, e.office)
+  s.court[#s.court + 1] = c
+  mark_used(s, e.id)
+  local text = "征辟" .. e.name .. "入朝，授" .. tostring(c.dept) .. "部差遣。"
+  push_log(s, text)
+  return { ok = true, text = text, court = c }
+end
+function G.roster_rows(s, role, filter)
+  local out = {}
+  for _, e in ipairs(ROSTER.filter(role, filter)) do
+    local row = {}
+    for k, v in pairs(e) do row[k] = v end
+    row.active = (role == "fei") and in_harem(s, e.id) or in_court(s, e.id)
+    if role ~= "fei" then row.active = in_court(s, e.id) end
+    row.taken = used(s, e.id)
+    out[#out + 1] = row
+  end
+  return out
+end
+function G.court_count(s) return #(s.court or {}) end
+function G.harem_count(s) return #(s.harem or {}) end
+function G.court_max() return COURT_MAX end
+function G.harem_max() return HAREM_MAX end
 function G.dismiss(s, idx)
   local c = (s.court or {})[int(idx, 0)]
   if type(c) ~= "table" then return { ok = false, text = "无此臣。" } end
@@ -577,6 +743,7 @@ function G.save_view(s)
       date_text = date_text(s), tax = tax_of(s), upkeep = upkeep_of(s), grain_in = grain_in_of(s),
       tax_rate = G.tax_rate(s), statline = G.statline(s), court_n = #s.court, heir_n = #s.heirs,
       deficit = { gold = int(s.res.gold, 0) < 0, grain = int(s.res.grain, 0) < 0 },
+      harem_n = #(s.harem or {}), court_max = COURT_MAX, harem_max = HAREM_MAX,
       alive = s.ended == nil,
     },
   }

@@ -496,9 +496,9 @@ function U.page(ctx, g, V, o)
     local f = U.font("small")
     local tw = math.min(U.measure(f, toast.text) + 28, 420)
     local tx = U.CX + U.CW - tw
-    U.paper(g, tx, 402, tw, 30)
-    U.rect(g, tx, 402, tw, 30)
-    U.text(g, tx + 10, 417, toast.text, { font = f, valign = "middle", maxw = tw - 20 })
+    U.paper(g, tx, 180, tw, 30)
+    U.rect(g, tx, 180, tw, 30)
+    U.text(g, tx + 10, 195, toast.text, { font = f, valign = "middle", maxw = tw - 20 })
   end
   return hits
 end

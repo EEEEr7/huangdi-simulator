@@ -46,19 +46,22 @@ function S.draw(ctx, g, V)
   U.text(g, x, 132, tostring(p.sub or ""), { size = "small", maxw = w })
   U.hline(g, x, 158, w)
   local lines = p.lines or {}
-  for i = 1, math.min(#lines, 5) do
+  local many = #lines > 5
+  for i = 1, math.min(#lines, 6) do
     local it = lines[i]
-    U.text(g, x, 176 + (i - 1) * 30, tostring(it[1] or ""), { size = "small", maxw = 96 })
-    U.text(g, x + 104, 176 + (i - 1) * 30, tostring(it[2] or ""), { size = "medium", maxw = w - 104 })
+    local ly = 170 + (i - 1) * (many and 24 or 30)
+    U.text(g, x, ly, tostring(it[1] or ""), { size = "small", maxw = 96 })
+    U.text(g, x + 104, ly, tostring(it[2] or ""), { size = "medium", maxw = w - 104 })
   end
   local note = tostring(p.note or PERSONA[art] or "")
   if note ~= "" then
-    U.hline(g, x, 340, w)
-    U.body(g, x, 352, w, 48, "评：" .. note, { size = "small" })
+    local ny = many and 322 or 340
+    U.hline(g, x, ny, w)
+    U.body(g, x, ny + 12, w, (many and 92 or 48), "评：" .. note, { size = "small" })
   end
 
-  U.button(g, 648, 396, 128, 32, "返回", {})
-  U.rowhit(hits, 648, 396, 128, 32, "action", "back")
+  U.button(g, 24, 400, 128, 32, "返回", {})
+  U.rowhit(hits, 24, 400, 128, 32, "action", "back")
   return hits
 end
 

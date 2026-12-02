@@ -3,7 +3,7 @@
 local U = require("ui")
 local S = {}
 
-local HINT = "▲▼ 选人　画像 看立绘　左右 页签"
+local HINT = "▲▼ 选人　名册 看全量　左右 页签"
 local PER = 5
 local SY, RY = 78, 100
 
@@ -75,14 +75,16 @@ function S.draw(ctx, g, V)
     U.button(g, bx, 358, bw, 32, btns[i].label, { disabled = not ok })
     if ok then U.rowhit(hits, bx, 358, bw, 32, "action", btns[i].arg) end
   end
-  U.button(g, x, 398, 180, 32, "开科取士", {})
-  U.rowhit(hits, x, 398, 180, 32, "ok", "keju")
-  U.button(g, x + 190, 398, 100, 32, "画像", { disabled = not ok })
+  U.button(g, x, 398, 148, 32, "开科取士", {})
+  U.rowhit(hits, x, 398, 148, 32, "ok", "keju")
+  U.button(g, x + 156, 398, 88, 32, "画像", { disabled = not ok })
   if ok then
-    U.rowhit(hits, x + 190, 398, 100, 32, "action", "person:m:" .. tostring(sel))
+    U.rowhit(hits, x + 156, 398, 88, 32, "action", "person:m:" .. tostring(sel))
   end
-  U.text(g, x + w, 414, "三年一科，亦可恩科。",
-    { size = "small", align = "right", valign = "middle", maxw = 210 })
+  U.button(g, x + 252, 398, 110, 32, "名册", {})
+  U.rowhit(hits, x + 252, 398, 110, 32, "action", "roster:wen")
+  U.text(g, x + w, 414, "三年一科 · 名册四百",
+    { size = "small", align = "right", valign = "middle", maxw = 150 })
   return hits
 end
 

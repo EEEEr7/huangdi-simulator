@@ -4,6 +4,7 @@ local U = require("ui")
 local G = require("lib.game")
 local A = require("app.assets")
 local Store = require("app.store")
+local ROSTER = require("lib.roster")
 
 local TABS = { "court", "decree", "harem", "court_list", "war" }
 local ERAS = { "承平", "开元", "永昌" }
@@ -11,6 +12,7 @@ local ERAS = { "承平", "开元", "永昌" }
 local ctx_, gs, V
 local hits = {}
 local focus = 0
+local roster_sel_row
 
 -- ---------- 工具 ----------
 local function toast(text)
@@ -135,6 +137,35 @@ local function snapshot()
         },
       }
     end
+  elseif V.screen == "keju" then
+    local cands = (gs.flags and gs.flags.keju_candidates) or {}
+    v.keju = { rows = cands, sel = sel }
+    local c = cands[sel]
+    if type(c) == "table" then
+      v.side = {
+        art = c.art, name = tostring(c.name or "—"),
+        sub = "新科进士 · " .. tostring(c.dept or "吏") .. "部",
+        stats = { { "才具", n0(c.skill) }, { "忠诚", n0(c.loyalty) }, { "智略", n0(c.wisdom) } },
+      }
+    end
+  elseif V.screen == "roster" and type(V.roster) == "table" then
+    v.roster = V.roster
+    local r = roster_sel_row()
+    if type(r) == "table" then
+      if V.roster.role == "fei" then
+        v.side = {
+          art = r.art, name = tostring(r.name or "—"),
+          sub = tostring(r.rank or "嫔御") .. " · " .. tostring(r.family or ""),
+          stats = { { "容貌", n0(r.beauty) }, { "才情", n0(r.talent) }, { "德行", n0(r.virtue) } },
+        }
+      else
+        v.side = {
+          art = r.art, name = tostring(r.name or "—"),
+          sub = tostring(r.dept or "吏") .. "部 · " .. tostring(r.faction or ""),
+          stats = { { "忠诚", n0(r.loyalty) }, { "才具", n0(r.ability) }, { "智略", n0(r.wisdom) } },
+        }
+      end
+    end
   end
   return v
 end
@@ -144,6 +175,53 @@ local function refresh()
   V.side = V.gs and V.gs.side
   V.A = A
   V.U = U
+end
+
+-- ---------- 名册视图 ----------
+local function build_roster()
+  local rv = V.roster
+  if type(rv) ~= "table" then return end
+  local all = G.roster_rows(gs, rv.role, rv.filter) or {}
+  rv.total = #all
+  rv.pages = math.max(1, math.ceil(rv.total / 5))
+  if (tonumber(rv.page) or 1) < 1 then rv.page = 1 end
+  if (tonumber(rv.page) or 1) > rv.pages then rv.page = rv.pages end
+  local from = (rv.page - 1) * 5 + 1
+  local rows = {}
+  for i = from, math.min(rv.total, from + 4) do rows[#rows + 1] = all[i] end
+  rv.rows = rows
+  if (tonumber(rv.sel) or 1) > #rows then rv.sel = math.max(1, #rows) end
+  if (tonumber(rv.sel) or 1) < 1 then rv.sel = 1 end
+  rv.row_sel = rv.sel
+  return rv
+end
+
+local function open_roster(role)
+  V.prev_screen = V.screen
+  V.roster = { role = (role == "wu" and "wu") or (role == "fei" and "fei") or "wen",
+    filter = "全部", page = 1, sel = 1 }
+  V.screen = "roster"
+  V.tab = (V.roster.role == "fei") and "harem" or "court_list"
+  V.cursor, V.sub, focus = 1, nil, 0
+  build_roster()
+end
+
+roster_sel_row = function()
+  local rv = V.roster or {}
+  return (rv.rows or {})[tonumber(rv.sel) or 1]
+end
+
+local function cycle_roster_filter(dir)
+  local rv = V.roster
+  if type(rv) ~= "table" then return end
+  local list = ROSTER.FILTERS[rv.role] or { "全部" }
+  local at = 1
+  for i = 1, #list do if list[i] == rv.filter then at = i end end
+  at = (at - 1 + (dir or 1)) % #list + 1
+  rv.filter = list[at]
+  rv.page = 1
+  rv.sel = 1
+  build_roster()
 end
 
 -- ---------- 焦点 ----------
@@ -164,6 +242,7 @@ local function list_total()
     return math.min(#rows, 5)
   end
   if V.screen == "war" then return #(V.gs.war_targets or {}) end
+  if V.screen == "roster" then return #((V.roster or {}).rows or {}) end
   if V.screen == "court" then
     local p = gs.pending
     if type(p) == "table" and type(p.result) == "string" and p.result ~= "" then return 0 end
@@ -351,6 +430,79 @@ local function do_action(arg)
     end
     return
   end
+  if kind == "roster" then
+    local rv = V.roster or {}
+    if val == "wen" or val == "wu" or val == "fei" then
+      local ok2, e2 = pcall(open_roster, val)
+      pcall(function() ctx_.log:info("HD open roster " .. tostring(ok2) .. " " .. tostring(e2)) end)
+      return
+    end
+    if val == "filter" then cycle_roster_filter(1) return end
+    if val == "back" then set_screen(V.prev_screen or "court_list") return end
+    local pg = val:match("^page:(%-?%d+)$")
+    if pg then
+      rv.page = (tonumber(rv.page) or 1) + (tonumber(pg) or 0)
+      rv.sel = 1
+      build_roster()
+      return
+    end
+    local row = roster_sel_row()
+    if type(row) ~= "table" then toast("名册无人。") return end
+    if val == "recruit" then
+      local out = G.recruit(gs, row.id)
+      toast(out and out.text or "征辟未成。")
+      save(); build_roster(); return
+    end
+    if val == "take" then
+      local out = G.take_consort_id(gs, row.id)
+      toast(out and out.text or "选入未成。")
+      save(); build_roster(); return
+    end
+    if val == "person" then
+      local fei = (rv.role == "fei")
+      local lines = {}
+      if fei then
+        lines = { { "位分", row.rank or "-" }, { "出身", row.family or "-" },
+          { "容貌", row.beauty or 0 }, { "才情", row.talent or 0 },
+          { "德行", row.virtue or 0 }, { "心计", row.wit or 0 },
+          { "籍贯", row.origin or "-" }, { "年龄", (row.age or 0) .. " 岁" } }
+      else
+        lines = { { "部院", (row.dept or "-") .. "部" }, { "官职", row.office or "-" },
+          { "派系", row.faction or "-" }, { "籍贯", row.origin or "-" },
+          { "年龄", (row.age or 0) .. " 岁" },
+          { "忠诚", row.loyalty or 0 }, { "才具", row.ability or 0 },
+          { "智略", row.wisdom or 0 }, { "武略", row.martial or 0 },
+          { "清廉", row.integrity or 0 } }
+      end
+      V.person = { kind = fei and "c" or "m", name = tostring(row.name or ""),
+        art = tostring(row.art or ""), sub = ROSTER.label(rv.role, row),
+        lines = lines, note = tostring(row.bio or "") }
+      V.prev_screen = "roster"
+      set_screen("person")
+      return
+    end
+    toast("名册无此令。")
+    return
+  end
+  if V.screen == "keju" and a == "keju:appoint" then
+    local cands = (gs.flags and gs.flags.keju_candidates) or {}
+    local cand = cands[tonumber(V.cursor) or 1]
+    local out = cand and G.appoint(gs, cand) or { ok = false, text = "无人可授。" }
+    if out and out.ok then
+      gs.flags.keju_candidates = nil
+      gs.flags.keju_candidate = nil
+      toast(out.text or "已授官。")
+      set_screen("court_list")
+    else
+      toast(out and out.text or "授官未成。")
+    end
+    save()
+    return
+  end
+  if V.screen == "keju" and a == "keju:back" then
+    set_screen("court_list")
+    return
+  end
   if a == "help" then
     V.prev_screen = "title"
     set_screen("help")
@@ -466,9 +618,18 @@ local function do_ok(arg)
   end
 
   if sc == "court_list" and a == "keju" then
-    local cand = G.open_keju(gs)
-    if type(cand) == "table" then
-      toast("取士：" .. tostring(cand.name or "") .. " · " .. tostring(cand.hint or ""))
+    local cands = V.prev_screen and nil or nil
+    local rv = (gs.flags and gs.flags.keju_candidates) or nil
+    if type(rv) == "table" and #rv > 0 and gs.flags.keju_last == gs.year then
+      cands = rv
+    else
+      cands = G.open_keju(gs)
+    end
+    if type(cands) == "table" and #cands > 0 then
+      V.prev_screen = "court_list"
+      V.screen, V.tab = "keju", "court_list"
+      V.cursor, focus = 1, 0
+      toast("取士 " .. tostring(#cands) .. " 人，选一人授官。")
     else
       toast("今年已开科，或府库不足。")
     end
@@ -523,6 +684,10 @@ local function execute(cmd, arg)
   if cmd == "select" then
     V.cursor = tonumber(arg) or 1
     if V.screen == "court" then court_resolve(V.cursor) end
+    if V.screen == "roster" and type(V.roster) == "table" then
+      V.roster.sel = V.cursor
+      build_roster()
+    end
     return
   end
   if cmd == "action" then do_action(arg) return end
@@ -581,8 +746,16 @@ end
 
 function on_draw(ctx, g)
   gs = gs or G.new({ difficulty = 2 })
-  refresh()
-  hits = U.dispatch(ctx, g, V) or {}
+  local ok, err = pcall(refresh)
+  if not ok then
+    pcall(function() ctx.log:info("HD draw refresh error: " .. tostring(err)) end)
+  end
+  local ok2, res = pcall(U.dispatch, ctx, g, V)
+  if not ok2 then
+    pcall(function() ctx.log:info("HD draw error: " .. tostring(res)) end)
+    res = {}
+  end
+  hits = res or {}
   clamp_focus()
   if V.want_start then
     for i = 1, #hits do
@@ -593,8 +766,9 @@ function on_draw(ctx, g)
       end
     end
   end
-  focus_bar(g)
+  pcall(function() focus_bar(g) end)
   V.toast = nil
+  pcall(function() ctx.log:info("HD draw ok " .. tostring(V.screen)) end)
 end
 
 local function tap(x, y)
@@ -604,9 +778,14 @@ local function tap(x, y)
       local hx, hy, hw, hh = tonumber(h.x), tonumber(h.y), tonumber(h.w), tonumber(h.h)
       if hx and hy and hw and hh and x >= hx and x <= hx + hw and y >= hy and y <= hy + hh then
         focus = i
+        pcall(function() ctx_.log:info("HD tap " .. tostring(h.cmd) .. " " .. tostring(h.arg) .. " @" .. tostring(h.x) .. "," .. tostring(h.y)) end)
         if h.cmd == "select" then
           V.cursor = tonumber(h.arg) or 1
           if V.screen == "court" then court_resolve(V.cursor) end
+          if V.screen == "roster" and type(V.roster) == "table" then
+            V.roster.sel = V.cursor
+            build_roster()
+          end
         else
           execute(h.cmd, h.arg)
         end
@@ -621,8 +800,19 @@ local function kick(ctx)
   if ctx then pcall(function() ctx:invalidate() end) end
 end
 
+local input_impl
+
 function on_input(ctx, ev)
   if type(ev) ~= "table" then return false end
+  local ok, err = pcall(input_impl, ctx, ev)
+  if not ok then
+    pcall(function() ctx.log:info("HD input error: " .. tostring(err)) end)
+    return true
+  end
+  return err
+end
+
+input_impl = function(ctx, ev)
   if ev.type == "key" then
     if ev.phase ~= "down" then return true end
     local k = ev.key
@@ -633,7 +823,11 @@ function on_input(ctx, ev)
     elseif k == "left" or k == "right" then
       if V.screen == "title" or V.screen == "help" or V.screen == "ending"
         or V.screen == "person" then return true end
-      switch_tab(k == "right" and 1 or -1)
+      if V.screen == "roster" then
+        cycle_roster_filter(k == "right" and 1 or -1)
+      else
+        switch_tab(k == "right" and 1 or -1)
+      end
     elseif k == "ok" then
       confirm()
     elseif k == "back" then
@@ -643,6 +837,8 @@ function on_input(ctx, ev)
         set_screen(V.prev_screen or "title")
       elseif V.screen == "person" then
         set_screen(V.prev_screen or "harem")
+      elseif V.screen == "roster" then
+        set_screen(V.prev_screen or "court_list")
       else
         V.prev_screen = V.screen
         set_screen("title")
