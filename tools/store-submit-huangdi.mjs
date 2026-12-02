@@ -1,4 +1,4 @@
-// 把皇帝成长计划 1.2.2 上传到商城并送审（CN）
+// 把皇帝成长计划 1.3.0 上传到商城并送审（CN）
 //   node huangdi-simulator/tools/store-submit-huangdi.mjs [--dry] [--no-submit]
 import fs from 'node:fs'
 import path from 'node:path'
@@ -51,7 +51,7 @@ for (const a of assets) { const { xic, ...rest } = a; assetRefs[a.key] = rest }
 const coverFile = path.join(ART_DIR, 'cover-1200x675.jpg')
 const presentation = { storeCover: { blob: { data: fs.readFileSync(coverFile).toString('base64') }, mime: 'image/jpeg' } }
 
-const pid = crypto.randomUUID()
+const pid = '90669e2b-9460-4015-b177-29a8e0a31aa9' // 复用 1.2.2 的 listing，避免重复商品
 const snapshot = {
   schema: 'xtapp-cloud-workspace', schemaVersion: 1,
   project: {
@@ -84,7 +84,7 @@ console.log('workspace ok', JSON.stringify(created).slice(0, 120))
 await api(`/api/me/merchant/projects/${pid}`, 'PUT', {
   title: '皇帝成长计划', slug: '', subtitle: SUBTITLE, description: DESCRIPTION,
   category: 'game', releaseVersion: manifest.version,
-  releaseNotes: '1.2.2：军国详情排版修正；后宫/臣僚左栏显示选中人物立绘与参数。',
+  releaseNotes: '1.3.0：七百人名册（文臣260/武将140/妃嫔300），人人独立属性与小传；科举授官可选三人；新增22张立绘。',
   reviewNote: '单机应用，无联网；素材与文案已自检。',
   gameplay: GAMEPLAY, releaseMode: 'public', languages: ['zh-CN'],
   devices: ['ESP32S3_X4_CLA', 'ESP32S3_X4_TL'],
