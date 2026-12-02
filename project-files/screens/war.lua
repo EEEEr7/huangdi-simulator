@@ -46,15 +46,15 @@ function S.draw(ctx, g, V)
   local t = rows[sel] or {}
   local by, bh = 200, 150
   U.rect(g, x, by, w, bh)
-  U.text(g, x + 12, by + 26, tostring(t.name or "-") .. "　" ..
+  U.text(g, x + 12, by + 32, tostring(t.name or "-") .. "　" ..
     tostring(t.relation or ""), { size = "medium", valign = "middle", maxw = 300 })
-  U.text(g, x + w - 12, by + 26,
+  U.text(g, x + w - 12, by + 32,
     t.chance and ("胜算 " .. tostring(t.chance) .. "%") or "胜算未探",
     { size = "small", align = "right", valign = "middle" })
-  U.hline(g, x + 8, by + 38, w - 16)
+  U.hline(g, x + 8, by + 44, w - 16)
   local note = tostring(t.note or t.desc or "")
   if note == "" then note = "边关消息未至，敌情不明。可先遣使探之。" end
-  U.body(g, x + 12, by + 46, w - 24, 44, note, { size = "small" })
+  U.body(g, x + 12, by + 52, w - 24, 40, note, { size = "small" })
 
   local st, res = gs.stats or {}, gs.res or {}
   U.text(g, x + 12, by + 100,

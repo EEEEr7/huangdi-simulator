@@ -5,3 +5,4 @@ art/*.png
 dist/
 node_modules/
 *.log
+out/
