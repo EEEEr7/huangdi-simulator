@@ -1,4 +1,4 @@
-// 把皇帝成长计划 1.3.0 上传到商城并送审（CN）
+// 把皇帝成长计划 1.3.1 上传到商城并送审（CN）
 //   node huangdi-simulator/tools/store-submit-huangdi.mjs [--dry] [--no-submit]
 import fs from 'node:fs'
 import path from 'node:path'
@@ -84,7 +84,7 @@ console.log('workspace ok', JSON.stringify(created).slice(0, 120))
 await api(`/api/me/merchant/projects/${pid}`, 'PUT', {
   title: '皇帝成长计划', slug: '', subtitle: SUBTITLE, description: DESCRIPTION,
   category: 'game', releaseVersion: manifest.version,
-  releaseNotes: '1.3.0：七百人名册（文臣260/武将140/妃嫔300），人人独立属性与小传；科举授官可选三人；新增22张立绘。',
+  releaseNotes: '1.3.1：皇帝立绘换为漫画正脸；商城封面改为明亮纸底红金版；名册与科举同 1.3.0。',
   reviewNote: '单机应用，无联网；素材与文案已自检。',
   gameplay: GAMEPLAY, releaseMode: 'public', languages: ['zh-CN'],
   devices: ['ESP32S3_X4_CLA', 'ESP32S3_X4_TL'],
