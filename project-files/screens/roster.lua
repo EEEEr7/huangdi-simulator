@@ -52,7 +52,7 @@ function S.draw(ctx, g, V)
   local fei = (role == "fei")
   local label = fei and "后宫名册" or ((role == "wu") and "武将名册" or "文臣名册")
 
-  U.section(g, x, 62, w, label)
+  U.section(g, x, 54, w, label)
   U.text(g, x + w, 78, "共 " .. tostring(rv.total or 0) .. " 人",
     { size = "small", align = "right" })
 
