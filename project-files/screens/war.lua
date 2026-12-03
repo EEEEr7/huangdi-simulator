@@ -66,15 +66,17 @@ function S.draw(ctx, g, V)
     "　健康 " .. tostring(gs.health or 0),
     { size = "small", maxw = w - 24 })
 
-  local bw, gap = 168, 10
+  local gap = 8
+  local bw = math.floor((w - gap * 3) / 4)
   local btns = {
-    { label = "征伐", arg = "war" },
-    { label = "和亲", arg = "peace" },
-    { label = "戍边", arg = "fortify" },
+    { label = "征伐", icon = "act_sword", arg = "war" },
+    { label = "和亲", icon = "act_coin", arg = "peace" },
+    { label = "戍边", icon = "act_castle", arg = "fortify" },
+    { label = "造兵", icon = "act_levy", arg = "levy" },
   }
   for i = 1, #btns do
     local bx = x + (i - 1) * (bw + gap)
-    U.button(g, bx, 360, bw, 34, btns[i].label, {})
+    U.bicon(ctx, g, bx, 360, bw, 34, btns[i].icon, btns[i].label, {})
     U.rowhit(hits, bx, 360, bw, 34, "ok", btns[i].arg)
   end
   U.text(g, x, 404, "战端一开，非胜即负；和亲有岁币，戍边耗粮草。",

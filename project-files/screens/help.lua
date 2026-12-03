@@ -58,7 +58,7 @@ function S.draw(ctx, g, V)
   column(g, 536, 120, 240, RIGHT)
   U.hline(g, 24, 372, 752)
   U.text(g, 24, 384, "天下之事，在一念之间。批红易，收局难。", { size = "small", maxw = 560 })
-  U.button(g, 648, 386, 128, 32, "返回", {})
+  U.bicon(ctx, g, 648, 386, 128, 32, "act_back", "返回", {})
   U.rowhit(hits, 648, 386, 128, 32, "action", "back")
   return hits
 end

@@ -83,11 +83,11 @@ function S.draw(ctx, g, V)
   U.text(g, rx, 266, DIFF_DESC[di], { size = "small", maxw = rw })
 
   local has_save = (V.has_save == true) or (type(V.save) == "table")
-  U.button(g, rx, 288, rw, 32, "开始新政", { selected = (cur == 7) })
+  U.ibtn(ctx, g, rx, 288, rw, 32, "ui_act_play", { selected = (cur == 7) })
   U.rowhit(hits, rx, 288, rw, 32, "ok", "start")
-  U.button(g, rx, 328, rw, 32, "继续旧档", { selected = (cur == 8), disabled = not has_save })
+  U.ibtn(ctx, g, rx, 328, rw, 32, "ui_act_book", { selected = (cur == 8), disabled = not has_save })
   if has_save then U.rowhit(hits, rx, 328, rw, 32, "ok", "continue") end
-  U.button(g, rx, 368, rw, 32, "御览规例", { selected = (cur == 9) })
+  U.ibtn(ctx, g, rx, 368, rw, 32, "ui_act_help", { selected = (cur == 9) })
   U.rowhit(hits, rx, 368, rw, 32, "action", "help")
 
   U.text(g, rx, 410, "年号 " .. ERAS[ei] .. " · 难度 " .. DIFFS[di], { size = "small" })

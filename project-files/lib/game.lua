@@ -711,6 +711,17 @@ function G.war(s, target)
   push_log(s, text)
   return { text = text, win = win, chance = p, target = t.name }
 end
+-- 造兵：耗银 18 万贯、粮 12 万石，增兵 2 万，军心 +1、民生 -1
+function G.levy(s)
+  s.res = s.res or {}
+  local gold = tonumber(s.res.gold) or 0
+  local grain = tonumber(s.res.grain) or 0
+  if gold < 18 then return { ok = false, text = "府库不足，募兵无银。" } end
+  if grain < 12 then return { ok = false, text = "粮草不足，养不起新兵。" } end
+  G.apply(s, { gold = -18, grain = -12, troops = 2, jun = 1, min = -1 })
+  return { ok = true, text = "募勇两万，编入营伍。" }
+end
+
 function G.peace(s)
   G.apply(s, { gold = -20, grain = -10, min = 2, wei = -4, jun = -2 })
   local text = "遣使和亲，输岁币银二十万贯，边尘暂息。"

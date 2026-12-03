@@ -92,21 +92,21 @@ function S.draw(ctx, g, V)
 
   -- 按钮
   local active = row.active == true
-  U.button(g, x, 376, 92, 30, "画像", { disabled = (row.name == nil) })
+  U.bicon(ctx, g, x, 376, 92, 30, "act_portrait", "画像", { disabled = (row.name == nil) })
   if row.name ~= nil then U.rowhit(hits, x, 376, 92, 30, "action", "roster:person") end
 
   local act_label = fei and (active and "已在宫" or "选入") or (active and "已在朝" or "征辟")
-  U.button(g, x + 100, 376, 110, 30, act_label, { disabled = (row.name == nil or active) })
+  U.bicon(ctx, g, x + 100, 376, 110, 30, "act_ok", act_label, { disabled = (row.name == nil or active) })
   if row.name ~= nil and not active then
     U.rowhit(hits, x + 100, 376, 110, 30, "action", fei and "roster:take" or "roster:recruit")
   end
 
-  U.button(g, x + 218, 376, 92, 30, "返回", {})
+  U.bicon(ctx, g, x + 218, 376, 92, 30, "act_back", "返回", {})
   U.rowhit(hits, x + 218, 376, 92, 30, "action", "roster:back")
 
-  U.button(g, x + w - 150, 376, 70, 30, "上页", { disabled = (rv.page or 1) <= 1 })
+  U.bicon(ctx, g, x + w - 150, 376, 70, 30, "act_left", "上页", { disabled = (rv.page or 1) <= 1 })
   if (rv.page or 1) > 1 then U.rowhit(hits, x + w - 150, 376, 70, 30, "action", "roster:page:-1") end
-  U.button(g, x + w - 72, 376, 70, 30, "下页", { disabled = (rv.page or 1) >= (rv.pages or 1) })
+  U.bicon(ctx, g, x + w - 72, 376, 70, 30, "act_right", "下页", { disabled = (rv.page or 1) >= (rv.pages or 1) })
   if (rv.page or 1) < (rv.pages or 1) then U.rowhit(hits, x + w - 72, 376, 70, 30, "action", "roster:page:1") end
 
   return hits

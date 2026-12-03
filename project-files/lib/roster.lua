@@ -12,13 +12,16 @@ local FILES = {
   fei = { "lib.data.roster_fei_1", "lib.data.roster_fei_2", "lib.data.roster_fei_3" },
 }
 
--- 立绘池：文臣偏文、武将偏武，妃嫔单独池；id 数字散列到池内
-local ART = {
-  wen = { "m1", "m3", "m4", "m9", "m10", "m11", "m12", "m13", "m14", "m19" },
-  wu = { "m2", "m5", "m6", "m7", "m8", "m15", "m16", "m17", "m18", "m20" },
-  fei = { "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10",
-    "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c18", "c19", "c20" },
-}
+-- 立绘池：m1..m120 文/武按风格分组；c1..c120 妃嫔；id 数字散列到池内
+local ART = { wen = {}, wu = {}, fei = {} }
+for i = 1, 120 do
+  local key = "m" .. tostring(i)
+  local bucket = (i % 5 == 0 or (i >= 41 and i <= 72)) and "wu" or "wen"
+  ART[bucket][#ART[bucket] + 1] = key
+end
+for i = 1, 120 do
+  ART.fei[#ART.fei + 1] = "c" .. tostring(i)
+end
 
 local cache = { wen = nil, wu = nil, fei = nil }
 local by_id, by_name = {}, {}

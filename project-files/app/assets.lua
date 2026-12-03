@@ -96,6 +96,15 @@ function A.gray_scene(ctx, g, key, x, y, w, h)
   return cover(ctx, g, key, x, y, w, h, GRAY[key] == true)
 end
 
+-- 通用绘制：把包内图缩放到 w×h 画在 x,y（opts 透传，可 invert）
+function A.draw(ctx, g, key, x, y, w, h, opts)
+  local im = load(ctx, key)
+  if not im then return false end
+  opts = opts or {}
+  opts.w, opts.h = w, h
+  return pcall(function() g:image(im, x, y, opts) end)
+end
+
 function A.icon(ctx, g, key, x, y, s)
   local im = load(ctx, key)
   local iw, ih

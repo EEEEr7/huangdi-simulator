@@ -69,7 +69,7 @@ function S.draw(ctx, g, V)
     " · 民心 " .. tostring((gs.stats or {}).min or 0) ..
     " · 健康 " .. tostring(gs.health or 0), { size = "small", maxw = w })
 
-  U.button(g, x, 396, w, 36, "重新开始", { selected = true })
+  U.bicon(ctx, g, x, 396, w, 36, "act_play", "重新开始", { selected = true })
   U.rowhit(hits, x, 396, w, 36, "ok", "restart")
   return hits
 end

@@ -8,6 +8,7 @@
 -- 坐标：顶栏 0..40，左栏 8..236，右栏 244..792，底栏 448..480。
 
 local U = {}
+local A = require("app.assets")
 
 U.W, U.H = 800, 480
 U.TOP, U.BOT, U.LW = 40, 32, 2
@@ -16,12 +17,12 @@ U.ROWY, U.ROWH = 82, 28
 U.INK, U.PAPER = 15, 0
 
 U.STATS = {
-  { key = "wang", label = "国势" },
-  { key = "min",  label = "民心" },
-  { key = "jun",  label = "军心" },
-  { key = "wei",  label = "威望" },
-  { key = "cai",  label = "才略" },
-  { key = "de",   label = "德行" },
+  { key = "wang", label = "国势", icon = "ui_st_guo_18" },
+  { key = "min",  label = "民心", icon = "ui_st_min_18" },
+  { key = "jun",  label = "军心", icon = "ui_st_jun_18" },
+  { key = "wei",  label = "威望", icon = "ui_st_wei_18" },
+  { key = "cai",  label = "才略", icon = "ui_st_cai_18" },
+  { key = "de",   label = "德行", icon = "ui_st_de_18" },
 }
 
 U.RES = {
@@ -34,11 +35,11 @@ U.MONTHS = { "正月", "二月", "三月", "四月", "五月", "六月",
              "七月", "八月", "九月", "十月", "冬月", "腊月" }
 U.DIFFS = { "宽仁", "中庸", "严苛" }
 U.TABS = {
-  { key = "court",      label = "朝会" },
-  { key = "decree",     label = "诏令" },
-  { key = "harem",      label = "后宫" },
-  { key = "court_list", label = "臣僚" },
-  { key = "war",        label = "军国" },
+  { key = "court",      label = "朝会", icon = "ui_tab_court_24" },
+  { key = "decree",     label = "诏令", icon = "ui_tab_decree_24" },
+  { key = "harem",      label = "后宫", icon = "ui_tab_harem_24" },
+  { key = "court_list", label = "臣僚", icon = "ui_tab_courtlist_24" },
+  { key = "war",        label = "军国", icon = "ui_tab_war_24" },
 }
 
 -- ── 基础 ──────────────────────────────────────────────────────────
@@ -54,6 +55,11 @@ function U.font(name)
   if not f and U.ctx and U.ctx.fonts then f = U.ctx.fonts end
   if not f then return nil end
   return f[name]
+end
+
+-- 图标：素材 32×32，缺图不画
+function U.icon(ctx, g, key, x, y, w, h, invert)
+  return A.draw(ctx, g, key, x, y, w, h, { invert = invert and true or false })
 end
 
 function U.measure(font, s)
@@ -151,6 +157,37 @@ function U.rect(g, x, y, w, h, color)
   if w and h and w > 0 and h > 0 then
     g:rect(x, y, w, h, { line_width = U.LW, color = color or U.INK })
   end
+end
+
+-- 虚线框（禁用态）
+function U.dashrect(g, x, y, w, h, color)
+  local c = color or U.INK
+  local step = 5
+  local i = 0
+  while i < w do
+    U.fill(g, x + i, y, math.min(step, w - i), 2, c)
+    U.fill(g, x + i, y + h - 2, math.min(step, w - i), 2, c)
+    i = i + step * 2
+  end
+  i = 0
+  while i < h do
+    U.fill(g, x, y + i, 2, math.min(step, h - i), c)
+    U.fill(g, x + w - 2, y + i, 2, math.min(step, h - i), c)
+    i = i + step * 2
+  end
+end
+
+-- 图标按钮：框 + 居中图标；selected 反白
+function U.ibtn(ctx, g, x, y, w, h, key, opts)
+  opts = opts or {}
+  if opts.selected then U.fill(g, x, y, w, h) end
+  if opts.disabled then
+    U.dashrect(g, x, y, w, h)
+  else
+    U.rect(g, x, y, w, h)
+  end
+  local s = opts.icon or math.min(24, h - 8)
+  U.icon(ctx, g, key, x + (w - s) // 2, y + (h - s) // 2, s, s, opts.selected)
 end
 
 function U.hline(g, x, y, w, color)
@@ -281,22 +318,17 @@ function U.rowhit(hits, x, y, w, h, cmd, arg)
 end
 
 -- 页签：反白当前页；返回点击区 hits
-function U.tabs(g, x, y, w, active)
+function U.tabs(ctx, g, x, y, w, active)
   local hits = {}
   local n, h = #U.TABS, 26
   for i = 1, n do
     local tx = x + ((i - 1) * w) // n
     local tw = (i * w) // n - ((i - 1) * w) // n
     local t = U.TABS[i]
-    if t.key == active then
-      U.fill(g, tx, y, tw, h)
-      U.text(g, tx + tw // 2, y + h // 2, t.label,
-        { size = "medium", color = U.PAPER, align = "center", valign = "middle" })
-    else
-      U.text(g, tx + tw // 2, y + h // 2, t.label,
-        { size = "medium", align = "center", valign = "middle" })
-      if i > 1 then U.vline(g, tx, y + 4, h - 8) end
-    end
+    local on = t.key == active
+    if on then U.fill(g, tx, y, tw, h) end
+    U.icon(ctx, g, t.icon, tx + tw // 2 - 12, y + 1, 24, 24, on)
+    if not on and i > 1 then U.vline(g, tx, y + 4, h - 8) end
     hits[#hits + 1] = { x = tx, y = y, w = tw, h = h, cmd = "tab", arg = t.key }
   end
   U.hline(g, x, y + h, w)
@@ -319,6 +351,29 @@ function U.button(g, x, y, w, h, label, o)
     U.rect(g, x, y, w, h)
     U.text(g, x + w // 2, y + h // 2, s,
       { size = size, align = "center", valign = "middle", maxw = w - 16 })
+  end
+end
+
+-- 图标 + 文字按钮（图标在左，文字跟随；selected 时反白）
+function U.bicon(ctx, g, x, y, w, h, key, label, o)
+  o = o or {}
+  if o.selected then
+    U.fill(g, x, y, w, h)
+  elseif o.disabled then
+    U.dashrect(g, x, y, w, h)
+  else
+    U.rect(g, x, y, w, h)
+  end
+  local isz = (h >= 32) and 24 or 18
+  local k = key and ("ui_" .. key .. "_" .. tostring(isz)) or nil
+  local color = o.selected and U.PAPER or nil
+  if k and label and label ~= "" then
+    U.icon(ctx, g, k, x + 8, y + (h - isz) // 2, isz, isz, o.selected)
+    U.text(g, x + 8 + isz + 6, y + h // 2, label,
+      { size = o.size or "small", color = color, align = "left", valign = "middle",
+        maxw = w - isz - 22 })
+  elseif k then
+    U.icon(ctx, g, k, x + (w - isz) // 2, y + (h - isz) // 2, isz, isz, o.selected)
   end
 end
 
@@ -349,7 +404,8 @@ function U.delta(v)
 end
 
 -- 顶栏：左年号月，右国势/民心/健康；下双线
-function U.header(g, gs)
+function U.header(ctx, g, gs)
+  local ctx_hdr = ctx
   gs = gs or {}
   local st = gs.stats or {}
   local era = gs.era or "承平"
@@ -360,19 +416,19 @@ function U.header(g, gs)
   local fs = U.font("small")
   local right = U.CX + U.CW - 8
   local items = {
-    { "健康", gs.health or 0 },
-    { "民心", st.min or 0 },
-    { "国势", st.wang or 0 },
+    { "健康", gs.health or 0, "ui_act_heart_16" },
+    { "民心", st.min or 0, "ui_st_min_16" },
+    { "国势", st.wang or 0, "ui_st_guo_16" },
   }
   for i = 1, #items do
-    local label, v = items[i][1], tonumber(items[i][2]) or 0
+    local label, v, ic = items[i][1], tonumber(items[i][2]) or 0, items[i][3]
     local vs = tostring(v)
     U.text(g, right, 20, vs, { font = fs, align = "right", valign = "middle" })
     right = right - U.measure(fs, vs) - 5
     U.bar(g, right - 34, 16, 34, 8, v, 100)
     right = right - 34 - 5
-    U.text(g, right, 20, label, { font = fs, align = "right", valign = "middle" })
-    right = right - U.measure(fs, label) - 10
+    U.icon(ctx_hdr, g, ic, right - 16, 12, 16, 16)
+    right = right - 21
     if i < #items then
       U.vline(g, right, 13, 14)
       right = right - 10
@@ -384,7 +440,6 @@ end
 
 function U.footer(g, hint, right)
   U.hline(g, 0, U.H - U.BOT, U.W)
-  U.text(g, 16, U.H - U.BOT + 16, hint or "", { size = "small", valign = "middle" })
   if right and right ~= "" then
     U.text(g, U.W - 16, U.H - U.BOT + 16, right, { size = "small", align = "right", valign = "middle" })
   end
@@ -468,8 +523,8 @@ function U.sidebar(ctx, g, V, o)
     local row = (i - 1) // 2
     local x = 12 + col * 112
     local y = 340 + row * 32
-    U.text(g, x, y, it.label, { font = fs, valign = "middle", maxw = 56 })
-    U.bar(g, x + 58, y - 3, 30, 7, st[it.key] or 0, 100)
+    U.icon(ctx, g, it.icon, x, y - 9, 18, 18)
+    U.bar(g, x + 22, y - 3, 52, 7, st[it.key] or 0, 100)
     U.text(g, x + 112, y, tostring(tonumber(st[it.key]) or 0),
       { font = fs, align = "right", valign = "middle", maxw = 26 })
   end
@@ -481,13 +536,13 @@ function U.page(ctx, g, V, o)
   U.init(ctx)
   g:clear(U.PAPER)
   local hits = {}
-  if o.header ~= false then U.header(g, V and V.gs) end
+  if o.header ~= false then U.header(ctx, g, V and V.gs) end
   if o.sidebar ~= false then
     U.vline(g, U.LEFT, U.TOP, U.H - U.TOP - U.BOT)
     U.sidebar(ctx, g, V, o)
   end
   if o.tabs ~= false then
-    local th = U.tabs(g, U.CX, U.TOP + 4, U.CW, o.tab or (V and V.tab) or (V and V.screen))
+    local th = U.tabs(ctx, g, U.CX, U.TOP + 4, U.CW, o.tab or (V and V.tab) or (V and V.screen))
     for i = 1, #th do hits[#hits + 1] = th[i] end
   end
   U.footer(g, U.hint(V, o.hint), o.right)
@@ -496,9 +551,9 @@ function U.page(ctx, g, V, o)
     local f = U.font("small")
     local tw = math.min(U.measure(f, toast.text) + 28, 420)
     local tx = U.CX + U.CW - tw
-    U.paper(g, tx, 180, tw, 30)
-    U.rect(g, tx, 180, tw, 30)
-    U.text(g, tx + 10, 195, toast.text, { font = f, valign = "middle", maxw = tw - 20 })
+    U.paper(g, tx, U.H - U.BOT - 34, tw, 30)
+    U.rect(g, tx, U.H - U.BOT - 34, tw, 30)
+    U.text(g, tx + 10, U.H - U.BOT - 24, toast.text, { font = f, valign = "middle", maxw = tw - 20 })
   end
   return hits
 end

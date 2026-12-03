@@ -110,19 +110,19 @@ function S.draw(ctx, g, V)
   local bw, gap = 100, 6
   local bx = x
   local btns = {
-    { label = picking and "选定" or "选秀", cmd = "ok", arg = picking and "pick_done" or "pick",
+    { label = picking and "选定" or "选秀", icon = "act_fan", cmd = "ok", arg = picking and "pick_done" or "pick",
       selected = picking },
-    { label = "临幸", cmd = "ok", arg = "visit", disabled = picking or #rows == 0 },
-    { label = "立储", cmd = "action", arg = "crown", disabled = picking or #heirs == 0 },
-    { label = "画像", cmd = "action",
+    { label = "临幸", icon = "act_heart", cmd = "ok", arg = "visit", disabled = picking or #rows == 0 },
+    { label = "立储", icon = "act_crown", cmd = "action", arg = "crown", disabled = picking or #heirs == 0 },
+    { label = "画像", icon = "act_portrait", cmd = "action",
       arg = (picking and "person:v:" or "person:c:") .. tostring(sel),
       disabled = #rows == 0 },
-    { label = "名册", cmd = "action", arg = "roster:fei", disabled = picking },
+    { label = "名册", icon = "act_roster", cmd = "action", arg = "roster:fei", disabled = picking },
   }
   for i = 1, #btns do
     local b = btns[i]
     local by = 348
-    U.button(g, bx, by, bw, 34, b.label, { selected = b.selected, disabled = b.disabled })
+    U.bicon(ctx, g, bx, by, bw, 34, b.icon, b.label, { selected = b.selected, disabled = b.disabled })
     if not b.disabled then U.rowhit(hits, bx, by, bw, 34, b.cmd, b.arg) end
     bx = bx + bw + gap
   end

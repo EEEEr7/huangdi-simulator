@@ -51,9 +51,9 @@ function S.draw(ctx, g, V)
   U.text(g, x, 364, "朝列 " .. tostring(cap) .. " / " .. tostring(cmax) .. " 员。选中一人授官。",
     { size = "small" })
 
-  U.button(g, x, 392, 120, 30, "任命", { disabled = (row.name == nil) })
+  U.bicon(ctx, g, x, 392, 120, 30, "act_ok", "任命", { disabled = (row.name == nil) })
   if row.name ~= nil then U.rowhit(hits, x, 392, 120, 30, "action", "keju:appoint") end
-  U.button(g, x + 132, 392, 92, 30, "返回", {})
+  U.bicon(ctx, g, x + 132, 392, 92, 30, "act_back", "返回", {})
   U.rowhit(hits, x + 132, 392, 92, 30, "action", "keju:back")
 
   return hits

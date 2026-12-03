@@ -56,16 +56,12 @@ function S.draw(ctx, g, V)
   U.hline(g, bx + 8, by + 36, bw - 16)
   U.body(g, bx + 12, by + 48, bw - 24, 44,
     tostring(it.hint or "此诏内容待定，尚未载入本纪。"), { size = "small" })
-  U.text(g, bx + 12, by + 108,
-    "常诏十六道 · 每页五行 · 第 " .. tostring((sel - 1) // PER + 1) ..
-    " / " .. tostring(math.max(1, (n + PER - 1) // PER)) .. " 页",
-    { size = "small" })
-  U.text(g, bx + 12, by + 132, "红笔一下，便成定局。", { size = "small" })
+  U.text(g, bx + 12, by + 120, "每月限颁一道，逾月作废。", { size = "small" })
 
   local disabled = (n == 0) or (it.done == true)
-  U.button(g, x + bw - 160, 390, 160, 36, "颁诏", { selected = V.cursor == "decree" or V.sub == "issue", disabled = disabled })
+  U.bicon(ctx, g, x + bw - 160, 390, 160, 36, "act_seal", "颁诏", { selected = V.cursor == "decree" or V.sub == "issue", disabled = disabled })
   if not disabled then U.rowhit(hits, x + bw - 160, 390, 160, 36, "ok", "decree") end
-  U.text(g, x, 408, "每月限颁一道，逾月作废。", { size = "small", valign = "middle", maxw = 340 })
+
   return hits
 end
 

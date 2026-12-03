@@ -91,12 +91,16 @@ function S.draw(ctx, g, V)
   local qn = queue_len(gs)
 
   if not ev then
-    U.card(g, x, y, w, 120, U.t(V, "court_empty_title", "本月无事"), "守成")
-    U.body(g, x + 12, y + 38, w - 24, 66, U.t(V, "court_empty", EMPTY),
-      { size = "medium", lines = 2 })
-    U.button(g, x, y + 136, w, 34, "静候下月", { selected = true })
-    U.rowhit(hits, x, y + 136, w, 34, "ok", "next_month")
-    draw_near(g, V, gs, x, w, y + 190)
+    -- 上朝场景（无折子时的常态）：大殿朝会图 + 一句无事 + 静候下月
+    U.scene(ctx, g, V, "s_audience", x, y - 6, 524, 236)
+    U.text(g, x + 8, y + 240, U.t(V, "court_empty", EMPTY),
+      { size = "small", maxw = w - 16 })
+    U.bicon(ctx, g, x, y + 264, w, 34, "act_right", "静候下月", { selected = true })
+    U.rowhit(hits, x, y + 264, w, 34, "ok", "next_month")
+    local log = type(gs.log) == "table" and gs.log or {}
+    if #log > 0 then
+      U.text(g, x, y + 306, tostring(log[#log]), { size = "small", maxw = w })
+    end
     return hits
   end
 

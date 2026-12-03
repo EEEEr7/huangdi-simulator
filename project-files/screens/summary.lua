@@ -74,7 +74,7 @@ function S.draw(ctx, g, V)
   U.section(g, x, 326, w, "本纪")
   U.body(g, x, 348, w, 40, note, { size = "small" })
 
-  U.button(g, x, 400, w, 36, "进入下月", { selected = true })
+  U.bicon(ctx, g, x, 400, w, 36, "act_right", "进入下月", { selected = true })
   U.rowhit(hits, x, 400, w, 36, "ok", "next_month")
   return hits
 end

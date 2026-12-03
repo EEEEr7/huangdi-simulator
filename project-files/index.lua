@@ -647,6 +647,10 @@ local function do_ok(arg)
       local out = G.peace(gs)
       toast(out and out.text or "和议已成。")
       save()
+    elseif a == "levy" then
+      local out = G.levy(gs)
+      toast(out.text)
+      save()
     elseif a == "fortify" then
       if (tonumber(gs.res.gold) or 0) < 10 then toast("府库不足，难修边墙。") return end
       G.apply(gs, { gold = -10, jun = 3, wei = 2 })

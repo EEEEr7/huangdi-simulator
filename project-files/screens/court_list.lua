@@ -63,25 +63,25 @@ function S.draw(ctx, g, V)
 
   -- 任免
   local btns = {
-    { label = "任命", arg = "appoint" },
-    { label = "罢免", arg = "dismiss" },
-    { label = "赏赐", arg = "reward" },
-    { label = "查办", arg = "impeach" },
+    { label = "任命", icon = "act_ok", arg = "appoint" },
+    { label = "罢免", icon = "act_back", arg = "dismiss" },
+    { label = "赏赐", icon = "act_coin", arg = "reward" },
+    { label = "查办", icon = "act_sword", arg = "impeach" },
   }
   local bw, gap = 124, 8
   local ok = (n > 0)
   for i = 1, #btns do
     local bx = x + (i - 1) * (bw + gap)
-    U.button(g, bx, 358, bw, 32, btns[i].label, { disabled = not ok })
+    U.bicon(ctx, g, bx, 358, bw, 32, btns[i].icon, btns[i].label, { disabled = not ok })
     if ok then U.rowhit(hits, bx, 358, bw, 32, "action", btns[i].arg) end
   end
-  U.button(g, x, 398, 148, 32, "开科取士", {})
+  U.bicon(ctx, g, x, 398, 148, 32, "act_book", "开科取士", {})
   U.rowhit(hits, x, 398, 148, 32, "ok", "keju")
-  U.button(g, x + 156, 398, 88, 32, "画像", { disabled = not ok })
+  U.bicon(ctx, g, x + 156, 398, 88, 32, "act_portrait", "画像", { disabled = not ok })
   if ok then
     U.rowhit(hits, x + 156, 398, 88, 32, "action", "person:m:" .. tostring(sel))
   end
-  U.button(g, x + 252, 398, 110, 32, "名册", {})
+  U.bicon(ctx, g, x + 252, 398, 110, 32, "act_roster", "名册", {})
   U.rowhit(hits, x + 252, 398, 110, 32, "action", "roster:wen")
   U.text(g, x + w, 414, "三年一科 · 名册四百",
     { size = "small", align = "right", valign = "middle", maxw = 150 })

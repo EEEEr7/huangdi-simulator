@@ -60,7 +60,7 @@ function S.draw(ctx, g, V)
     U.body(g, x, ny + 12, w, (many and 92 or 48), "评：" .. note, { size = "small" })
   end
 
-  U.button(g, 24, 400, 128, 32, "返回", {})
+  U.bicon(ctx, g, 24, 400, 128, 32, "act_back", "返回", {})
   U.rowhit(hits, 24, 400, 128, 32, "action", "back")
   return hits
 end
