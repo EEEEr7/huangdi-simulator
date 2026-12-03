@@ -1,4 +1,4 @@
-// 把皇帝成长计划 1.3.1 上传到商城并送审（CN）
+// 把皇帝成长计划 1.3.2 上传到商城并送审（CN）
 //   node huangdi-simulator/tools/store-submit-huangdi.mjs [--dry] [--no-submit]
 import fs from 'node:fs'
 import path from 'node:path'
@@ -12,6 +12,7 @@ const TOKEN = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/store-state-cn.j
 const args = process.argv.slice(2)
 const DRY = args.includes('--dry')
 const NO_SUBMIT = args.includes('--no-submit')
+const NO_SHOTS = args.includes('--no-shots')
 
 const H = { Authorization: `Bearer ${TOKEN}`, Accept: 'application/json', 'Content-Type': 'application/json' }
 const api = async (p, method = 'GET', body) => {
@@ -94,10 +95,14 @@ console.log('draft ok')
 const uploads = [
   ['icon', path.join(ART_DIR, 'icon-512.png')],
   ['cover', coverFile],
-  ['screenshot', path.join(ART_DIR, 'screenshot-1.jpg')],
-  ['screenshot', path.join(ART_DIR, 'screenshot-2.jpg')],
-  ['screenshot', path.join(ART_DIR, 'screenshot-3.jpg')],
 ]
+if (!NO_SHOTS) {
+  uploads.push(
+    ['screenshot', path.join(ART_DIR, 'screenshot-1.jpg')],
+    ['screenshot', path.join(ART_DIR, 'screenshot-2.jpg')],
+    ['screenshot', path.join(ART_DIR, 'screenshot-3.jpg')],
+  )
+}
 for (const [kind, f] of uploads) {
   const r = await fetch(`${BASE}/api/me/merchant/projects/${pid}/assets`, {
     method: 'POST', headers: H, body: JSON.stringify({ kind, mime: f.endsWith('.png') ? 'image/png' : 'image/jpeg', data: dataUrl(f) }),
