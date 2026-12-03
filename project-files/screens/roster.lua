@@ -104,9 +104,9 @@ function S.draw(ctx, g, V)
   U.bicon(ctx, g, x + 218, 376, 92, 30, "act_back", "返回", {})
   U.rowhit(hits, x + 218, 376, 92, 30, "action", "roster:back")
 
-  U.bicon(ctx, g, x + w - 150, 376, 70, 30, "act_left", "上页", { disabled = (rv.page or 1) <= 1 })
+  U.bicon(ctx, g, x + w - 150, 376, 70, 30, "act_left", "", { disabled = (rv.page or 1) <= 1 })
   if (rv.page or 1) > 1 then U.rowhit(hits, x + w - 150, 376, 70, 30, "action", "roster:page:-1") end
-  U.bicon(ctx, g, x + w - 72, 376, 70, 30, "act_right", "下页", { disabled = (rv.page or 1) >= (rv.pages or 1) })
+  U.bicon(ctx, g, x + w - 72, 376, 70, 30, "act_right", "", { disabled = (rv.page or 1) >= (rv.pages or 1) })
   if (rv.page or 1) < (rv.pages or 1) then U.rowhit(hits, x + w - 72, 376, 70, 30, "action", "roster:page:1") end
 
   return hits

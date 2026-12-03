@@ -79,8 +79,6 @@ function S.draw(ctx, g, V)
     U.bicon(ctx, g, bx, 360, bw, 34, btns[i].icon, btns[i].label, {})
     U.rowhit(hits, bx, 360, bw, 34, "ok", btns[i].arg)
   end
-  U.text(g, x, 404, "战端一开，非胜即负；和亲有岁币，戍边耗粮草。",
-    { size = "small", maxw = w })
   return hits
 end
 

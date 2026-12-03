@@ -65,16 +65,16 @@ local function draw_near(g, V, gs, x, w, y)
   if y + 80 > 440 then return end
   U.section(g, x, y, w, "近事")
   local log = type(gs.log) == "table" and gs.log or {}
-  local room = math.floor((436 - (y + 18)) / 20)
-  local n = math.min(3, room)
+  local room = math.floor((436 - (y + 34)) / 26)
+  local n = math.min(2, room)
   local shown = 0
   for i = #log, math.max(1, #log - n + 1), -1 do
     local s = tostring(log[i])
-    U.text(g, x, y + 18 + shown * 22, s, { size = "small", maxw = w })
+    U.text(g, x, y + 34 + shown * 26, s, { size = "small", maxw = w })
     shown = shown + 1
     if shown >= n then break end
   end
-  if shown == 0 then U.text(g, x, y + 18, "（本纪未记）", { size = "small" }) end
+  if shown == 0 then U.text(g, x, y + 34, "（本纪未记）", { size = "small" }) end
 end
 
 function S.draw(ctx, g, V)

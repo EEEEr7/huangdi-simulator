@@ -49,15 +49,15 @@ function S.draw(ctx, g, V)
   local many = #lines > 5
   for i = 1, math.min(#lines, 6) do
     local it = lines[i]
-    local ly = 170 + (i - 1) * (many and 24 or 30)
+    local ly = 170 + (i - 1) * (many and 26 or 30)
     U.text(g, x, ly, tostring(it[1] or ""), { size = "small", maxw = 96 })
-    U.text(g, x + 104, ly, tostring(it[2] or ""), { size = "medium", maxw = w - 104 })
+    U.text(g, x + 104, ly, tostring(it[2] or ""), { size = many and "small" or "medium", maxw = w - 104 })
   end
   local note = tostring(p.note or PERSONA[art] or "")
   if note ~= "" then
-    local ny = many and 322 or 340
+    local ny = many and (170 + math.min(#lines, 6) * 26 + 6) or 340
     U.hline(g, x, ny, w)
-    U.body(g, x, ny + 12, w, (many and 92 or 48), "评：" .. note, { size = "small" })
+    U.body(g, x, ny + 10, w, (many and 72 or 48), "评：" .. note, { size = "small" })
   end
 
   U.bicon(ctx, g, 24, 400, 128, 32, "act_back", "返回", {})
