@@ -140,7 +140,7 @@ function S.draw(ctx, g, V)
   end
 
   local ly = y + card_h + 14
-  draw_near(g, V, gs, x, w, ly)
+  U.scene(ctx, g, V, "s_audience", x, 302, w, 94)
 
   local right = "朝会"
   if qn > 1 then right = "折 1 / " .. tostring(qn) end

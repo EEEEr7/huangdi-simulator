@@ -1,10 +1,14 @@
 -- lib/data/decrees.lua
 -- 诏令十六条：开科/征兵/赈灾/修河/巡狩/大赦/赏军/查贪/
 -- 封禅/兴学/屯田/铸钱/市易/禁奢/练兵/和籴。
+-- 另设粮市（LIST.trades）：和籴（银→粮）与粜粮（粮→银），每月各限一次。
 -- 字段：{ id, name(≤6字), hint(≤16字), cost = { gold, grain }, effect = { ... } }
--- cost 为支出，effect 为增量；hint 写净变化。
+-- cost 为支出，effect 为增量；hint 写净变化。trade = "buy"/"sell" 表示走粮市月限。
 
-return {
+local grain_buy = { id = "grain_buy", name = "和籴", hint = "银-20 粮+40",
+  cost = { gold = 20 }, effect = { grain = 40 }, trade = "buy" }
+
+local LIST = {
   { id = "keju", name = "开科取士", hint = "银-25 才+3 威+2",
     cost = { gold = 25 }, effect = { cai = 3, wei = 2 } },
 
@@ -35,8 +39,9 @@ return {
   { id = "school", name = "兴学", hint = "银-15 才+3 技+2 民-1",
     cost = { gold = 15 }, effect = { cai = 3, tech = 2, min = -1 } },
 
-  { id = "tuntian", name = "屯田", hint = "银-10 粮+40 军-1",
-    cost = { gold = 10 }, effect = { grain = 40, jun = -1 } },
+  -- 屯田：只动银粮，不再折损军心；每年限一道由 game.lua 的 s.edicts 管
+  { id = "tuntian", name = "屯田", hint = "银-10 粮+40",
+    cost = { gold = 10 }, effect = { grain = 40 } },
 
   { id = "mint", name = "铸钱", hint = "银+30 民-3",
     cost = { gold = 10 }, effect = { gold = 40, min = -3 } },
@@ -50,6 +55,15 @@ return {
   { id = "drill", name = "练兵", hint = "银-20 兵+4 军+4",
     cost = { gold = 20 }, effect = { troops = 4, jun = 4 } },
 
-  { id = "grain_buy", name = "和籴", hint = "银-30 粮+45 民-2",
-    cost = { gold = 30 }, effect = { grain = 45, min = -2 } },
+  grain_buy,
 }
+
+-- 粮市：可每月重复，和籴固定第 16 条位置，粜粮追加为第 17 条。
+-- 命名表放在数组外，既不破坏 #LIST == 16 的数据校验，又能被 game.lua 取到。
+LIST.trades = {
+  grain_buy,
+  { id = "grain_sell", name = "粜粮", hint = "粮-40 银+20",
+    cost = { grain = 40 }, effect = { gold = 20 }, trade = "sell" },
+}
+
+return LIST

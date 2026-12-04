@@ -55,7 +55,7 @@ return {
     title = "漕运亏空", scene = "s_treasury",
     text = "漕粮至京，亏耗三成。仓吏称沿途漂没，舟子言船上了无湿痕。",
     choices = {
-      { label = "密查", hint = "吏+5 银-10 民-1", effect = { corr = 5, gold = -10, min = -1 } },
+      { label = "密查", hint = "吏+5 银-15 民-1", effect = { corr = 5, gold = -15, min = -1 } },
       { label = "追赔", hint = "银+25 吏+2 民-3", effect = { gold = 25, corr = 2, min = -3 } },
       { label = "不问", hint = "吏-5 民-2", effect = { corr = -5, min = -2 } },
     } },
@@ -73,7 +73,7 @@ return {
     title = "冤狱待决", scene = "s_court",
     text = "县民某坐杀人系狱，已具狱待决。其母击登闻鼓，称子冤，词甚哀。",
     choices = {
-      { label = "重审", hint = "吏+4 民+3 银-6", effect = { corr = 4, min = 3, gold = -6 } },
+      { label = "重审", hint = "吏+4 民+3 威-2", effect = { corr = 4, min = 3, wei = -2 } },
       { label = "维持", hint = "威+2 民-4 德-2", effect = { wei = 2, min = -4, de = -2 } },
       { label = "特赦", hint = "德+3 民+2 吏-2", effect = { de = 3, min = 2, corr = -2 } },
     } },
@@ -147,7 +147,7 @@ return {
     title = "两党相攻", scene = "s_court",
     text = "朝中两党相攻，互讦贪墨。章疏盈几，各引朋辈，政事为之壅滞。",
     choices = {
-      { label = "两罢", hint = "吏+2 威+2 才-1", effect = { corr = 2, wei = 2, cai = -1 } },
+      { label = "两罢", hint = "吏+2 威+2 才-2", effect = { corr = 2, wei = 2, cai = -2 } },
       { label = "用一党", hint = "才+3 吏-3 威-2", effect = { cai = 3, corr = -3, wei = -2 } },
       { label = "留中", hint = "威-2 民-2 才-1", effect = { wei = -2, min = -2, cai = -1 } },
     } },
@@ -165,7 +165,7 @@ return {
     title = "直臣犯颜", scene = "s_court",
     text = "谏官当廷驳诏，谓陛下此举与民争利。举朝屏息，候上意。",
     choices = {
-      { label = "纳谏", hint = "德+4 民+3 威-1", effect = { de = 4, min = 3, wei = -1 } },
+      { label = "纳谏", hint = "德+4 民+3 威-2", effect = { de = 4, min = 3, wei = -2 } },
       { label = "贬谪", hint = "威+2 德-3 吏-2", effect = { wei = 2, de = -3, corr = -2 } },
       { label = "罚俸", hint = "吏-1 德-2 威+1", effect = { corr = -1, de = -2, wei = 1 } },
     } },
@@ -238,7 +238,7 @@ return {
     title = "甘露降庭", scene = "s_prosper",
     text = "甘露降于宫柏，凝如珠。礼官称瑞，请告宗庙、布告天下。",
     choices = {
-      { label = "告庙", hint = "威+3 银-10 民+1", effect = { wei = 3, gold = -10, min = 1 } },
+      { label = "告庙", hint = "威+3 银-15 民+1", effect = { wei = 3, gold = -15, min = 1 } },
       { label = "不贺", hint = "德+2 才+1 威-1", effect = { de = 2, cai = 1, wei = -1 } },
       { label = "受贺", hint = "威+2 吏-2 民-1", effect = { wei = 2, corr = -2, min = -1 } },
     } },
@@ -247,7 +247,7 @@ return {
     title = "白鹿出林", scene = "s_hunt",
     text = "猎于南山，获白鹿。或言王者仁德则白鹿见，请宣付史馆。",
     choices = {
-      { label = "宣付", hint = "威+3 银-5 民+1", effect = { wei = 3, gold = -5, min = 1 } },
+      { label = "宣付", hint = "威+3 德-2 银-5", effect = { wei = 3, de = -2, gold = -5 } },
       { label = "放归", hint = "德+2 才+1 威-1", effect = { de = 2, cai = 1, wei = -1 } },
       { label = "赏猎户", hint = "银-8 民+2 威-1", effect = { gold = -8, min = 2, wei = -1 } },
     } },
@@ -284,7 +284,7 @@ return {
     title = "内库失宝", scene = "s_treasury",
     text = "内库失金器数事，锁钥如故，守者互推。或言前朝旧物，不宜深究。",
     choices = {
-      { label = "密查", hint = "吏+4 银-8 民+1", effect = { corr = 4, gold = -8, min = 1 } },
+      { label = "密查", hint = "吏+4 银-15 民+1", effect = { corr = 4, gold = -15, min = 1 } },
       { label = "严讯", hint = "吏-2 民-3 威+2", effect = { corr = -2, min = -3, wei = 2 } },
       { label = "不问", hint = "吏-4 民-1", effect = { corr = -4, min = -1 } },
     } },
@@ -293,7 +293,7 @@ return {
     title = "驿路失踪", scene = "s_court",
     text = "赴任官道经驿路，人马俱失。驿卒言夜闻马蹄，晓视唯余空鞍。",
     choices = {
-      { label = "遣使查", hint = "银-12 吏+3 民+1", effect = { gold = -12, corr = 3, min = 1 } },
+      { label = "遣使查", hint = "银-15 吏+3 民+1", effect = { gold = -15, corr = 3, min = 1 } },
       { label = "悬赏", hint = "银-20 民+2 威+1", effect = { gold = -20, min = 2, wei = 1 } },
       { label = "讳之", hint = "威-2 吏-2 民-1", effect = { wei = -2, corr = -2, min = -1 } },
     } },
@@ -302,7 +302,7 @@ return {
     title = "科场关节", scene = "s_keju",
     text = "会试榜发，落第者喧于贡院，称榜上多显宦子弟，有鬻题之弊。",
     choices = {
-      { label = "覆试", hint = "才+3 吏+3 银-10", effect = { cai = 3, corr = 3, gold = -10 } },
+      { label = "覆试", hint = "才+3 吏+3 银-15", effect = { cai = 3, corr = 3, gold = -15 } },
       { label = "黜主司", hint = "吏+2 威+2 才-1", effect = { corr = 2, wei = 2, cai = -1 } },
       { label = "弹压", hint = "民-3 威+1 吏-2", effect = { min = -3, wei = 1, corr = -2 } },
     } },

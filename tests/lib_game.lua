@@ -140,7 +140,7 @@ do
       if type(v) ~= "number" or v < 0 or v > 100 then bad = k .. "=" .. tostring(v) break end
     end
     if bad then break end
-    if s.health < 0 or s.health > 90 then bad = "health=" .. tostring(s.health) break end
+    if s.health < 0 or s.health > 100 then bad = "health=" .. tostring(s.health) break end
     for _, k in ipairs({ "troops", "pop", "corr", "tech" }) do
       if type(s.res[k]) ~= "number" or s.res[k] < 0 then bad = k .. "=" .. tostring(s.res[k]) break end
     end
@@ -151,23 +151,25 @@ do
   ck(type(s.log) == "table" and #s.log > 0, "60 月长跑：有本纪")
 end
 
--- 7. 结局：健康归零
+-- 7. 结局：健康归零 → 暴亡（cond 表，年龄未到寿终）
 do
   local s = G.new({ difficulty = 2, seed = 5 })
   G.start_month(s)
   s.health = 0
   G.advance_month(s)
-  ck(type(s.ended) == "table" and s.ended.id == "death_ill", "结局：病逝",
+  ck(type(s.ended) == "table" and s.ended.id == "baowang", "结局：健康归零为暴亡",
     type(s.ended) == "table" and s.ended.id or tostring(s.ended))
+  ck(type(s.ended) == "table" and s.ended.grade == "暴亡", "结局：文案用 ending.name",
+    type(s.ended) == "table" and tostring(s.ended.grade) or "nil")
 end
 
--- 8. 结局：民心归零
+-- 8. 结局：民心归零 → 亡国
 do
   local s = G.new({ difficulty = 2, seed = 6 })
   G.start_month(s)
   s.stats.min = 0
   local e = G.check_end(s)
-  ck(type(e) == "table" and e.id == "rebellion", "结局：民变",
+  ck(type(e) == "table" and e.id == "wangguo", "结局：民心归零为亡国",
     type(e) == "table" and e.id or tostring(e))
 end
 
@@ -182,7 +184,7 @@ do
   ck(s.res.troops >= 0, "war: 兵力不为负")
 end
 
--- 10. 诏令列表形状
+-- 10. 诏令列表形状（含粮市）
 do
   local s = G.new({ difficulty = 2, seed = 9 })
   local list = G.decree_list(s)
@@ -190,6 +192,15 @@ do
   if type(list) == "table" and list[1] then
     ck(type(list[1].name) == "string" and list[1].name ~= "", "decree_list: 有诏名")
   end
+  ck(type(list) == "table" and #list == 17, "decree_list: 十六常诏 + 粜粮", type(list) == "table" and #list or 0)
+  local buy, sell
+  for _, it in ipairs(list or {}) do
+    if it.id == "grain_buy" then buy = it end
+    if it.id == "grain_sell" then sell = it end
+  end
+  ck(type(buy) == "table" and buy.trade == "buy", "decree_list: 和籴标为粮市")
+  ck(type(sell) == "table" and sell.trade == "sell" and sell.cost.grain == 40,
+    "decree_list: 粜粮粮→银")
 end
 
 -- 11. 立绘分配：后宫 c1..c8、大臣 m1..m10 轮转，且能存档
@@ -223,6 +234,147 @@ do
   local s2 = G.deserialize(G.serialize(s))
   ck(s2.harem[1].art == s.harem[1].art and s2.court[1].art == s.court[1].art,
     "存档：立绘字段能读回")
+end
+
+-- 12. 结局条件表：九条 cond 齐全，逐一可触发，至少四种结局可达
+do
+  local es = require("lib.data.endings")
+  ck(type(es) == "table" and #es == 9, "endings: 九条结局", type(es) == "table" and #es or 0)
+  local by_id, ok_keys = {}, {
+    wang = true, min = true, jun = true, wei = true, cai = true, de = true,
+    gold = true, grain = true, troops = true, pop = true, corr = true, tech = true,
+    health = true, age = true, year = true,
+  }
+  for _, e in ipairs(es or {}) do
+    by_id[e.id] = e
+    ck(type(e.cond) == "table" and next(e.cond) ~= nil, "endings: 有 cond", tostring(e.id))
+    for k in pairs(e.cond or {}) do
+      local base = string.match(tostring(k), "^(.-)_max$") or tostring(k)
+      ck(ok_keys[base] == true, "endings: cond 键合法", tostring(e.id) .. "." .. tostring(k))
+    end
+  end
+
+  local cases = {
+    { "shengshi", function(s) s.year = 10; s.stats.min = 92; s.stats.wei = 92
+      s.res.tech = 65; s.health = 70 end },
+    { "zhongxing", function(s) s.year = 9; s.stats.min = 78; s.stats.wei = 78
+      s.res.tech = 55; s.health = 60 end },
+    { "chanzang", function(s) s.year = 11; s.stats.de = 88; s.stats.min = 70; s.health = 40 end },
+    { "shoucheng", function(s) s.year = 9; s.stats.min = 55; s.health = 60 end },
+    { "shouzhong", function(s) s.age = 72; s.health = 5 end },
+    { "pianan", function(s) s.year = 9; s.stats.wang = 30; s.stats.min = 30; s.health = 50 end },
+    { "baowang", function(s) s.age = 40; s.health = 0 end },
+    { "wangguo", function(s) s.age = 40; s.stats.min = 0; s.stats.wang = 60 end },
+    { "beifei", function(s) s.age = 40; s.stats.jun = 0; s.stats.min = 50 end },
+  }
+  local seen, kinds = {}, 0
+  for _, c in ipairs(cases) do
+    local s = G.new({ difficulty = 2, seed = 99 })
+    c[2](s)
+    local e = G.check_end(s)
+    ck(type(e) == "table" and e.id == c[1], "结局可达：" .. c[1],
+      type(e) == "table" and e.id or "nil")
+    if type(e) == "table" then
+      ck(type(e.text) == "string" and e.text ~= "" and e.grade == by_id[c[1]].name,
+        "结局文案：" .. c[1], tostring(e.grade))
+      if not seen[e.id] then seen[e.id], kinds = true, kinds + 1 end
+    end
+  end
+  ck(kinds >= 4, "结局：至少四种可达", kinds)
+  local s0 = G.new({ difficulty = 2, seed = 99 })
+  ck(G.check_end(s0) == nil, "结局：寻常开局不误触")
+end
+
+-- 13. 屯田不扣军心；和籴/粜粮各每月一次，且不占常诏名额
+do
+  local s = G.new({ difficulty = 2, seed = 13 })
+  G.start_month(s)
+  local jun0, grain0, gold0 = s.stats.jun, s.res.grain, s.res.gold
+  local out = G.apply_decree(s, "tuntian")
+  ck(out.ok == true, "屯田：可颁", out.text)
+  ck(s.stats.jun == jun0, "屯田：不扣军心", s.stats.jun - jun0)
+  ck(s.res.grain == grain0 + 40, "屯田：粮 +40", s.res.grain - grain0)
+  ck(s.res.gold == gold0 - 10, "屯田：改扣银 10", s.res.gold - gold0)
+  ck(G.apply_decree(s, "tuntian").ok == false, "屯田：本年第二道被年锁拒绝")
+
+  local b = G.new({ difficulty = 2, seed = 13 })
+  G.start_month(b)
+  local bg, bgr, bj = b.res.gold, b.res.grain, b.stats.jun
+  local buy = G.apply_decree(b, "grain_buy")
+  ck(buy.ok == true, "和籴：可换粮", buy.text)
+  ck(b.res.gold == bg - 20 and b.res.grain == bgr + 40, "和籴：银-20 粮+40",
+    tostring(b.res.gold - bg) .. "/" .. tostring(b.res.grain - bgr))
+  ck(b.stats.jun == bj, "和籴：不折军心")
+  ck(G.apply_decree(b, "grain_buy").ok == false, "和籴：同月第二次被拒")
+  local sell = G.apply_decree(b, "grain_sell")
+  ck(sell.ok == true, "粜粮：同月可卖", sell.text)
+  ck(b.res.grain == bgr and b.res.gold == bg, "粜粮：粮-40 银+20 可回本",
+    tostring(b.res.gold - bg) .. "/" .. tostring(b.res.grain - bgr))
+  ck(G.apply_decree(b, "grain_sell").ok == false, "粜粮：同月第二次被拒")
+  b.month = 2
+  ck(G.apply_decree(b, "grain_buy").ok == true, "和籴：换月后可再办")
+  ck(jsize(G.serialize(b)) < 12288, "粮市：存档仍 <12KB")
+
+  local c = G.new({ difficulty = 2, seed = 14 })
+  G.start_month(c)
+  ck(G.apply_decree(c, "relief").ok == true, "常诏：本月先颁")
+  ck(G.apply_decree(c, "grain_buy").ok == true, "粮市：不占常诏名额")
+end
+
+-- 14. 结算明细：耗粮 0.8/兵；粮荒连压两月才罚
+do
+  local s = G.new({ difficulty = 2, seed = 15 })
+  local troops0 = s.res.troops
+  G.start_month(s)
+  local m = s.flags.monthly
+  local up0 = (troops0 * 8 + 5) // 10
+  ck(type(m) == "table" and m.upkeep == up0, "结算：每兵月耗 0.8 石", m and m.upkeep)
+  ck(type(m) == "table" and m.grain_net == m.grain_in - m.upkeep and m.gold == m.tax,
+    "结算：收支明细自洽")
+  local d = G.save_view(s).derived
+  local up_live = (s.res.troops * 8 + 5) // 10
+  ck(d.upkeep == up_live and d.grain_net == d.grain_in - d.upkeep,
+    "derived：grain_in/upkeep/grain_net 自洽", tostring(d.upkeep))
+  ck(type(d.monthly) == "table" and d.monthly.upkeep == d.upkeep
+    and d.monthly.grain_in == d.grain_in and d.monthly.grain_net == d.grain_net,
+    "derived：monthly 明细")
+
+  local f = G.new({ difficulty = 2, seed = 16 })
+  f.court = {} -- 排除朝臣月效对民心的干扰
+  f.res.grain, f.res.troops = 0, 100
+  local jun0, min0 = f.stats.jun, f.stats.min
+  G.start_month(f)
+  ck(f.flags.grain_deficit_months == 1, "粮荒：首月只记账")
+  ck(f.stats.jun == jun0, "粮荒：首月不罚军心", f.stats.jun - jun0)
+  G.start_month(f)
+  ck(f.flags.grain_deficit_months == 2, "粮荒：第二月累计")
+  ck(f.stats.jun == jun0 - 1 and f.stats.min == min0 - 1, "粮荒：第二月军民各 -1",
+    tostring(f.stats.jun - jun0) .. "/" .. tostring(f.stats.min - min0))
+  ck(f.flags.grain_penalty == true, "粮荒：标记惩罚月")
+  f.res.grain = 500
+  G.start_month(f)
+  ck(f.flags.grain_deficit_months == 0 and f.flags.grain_penalty == false,
+    "粮荒：恢复即清零")
+end
+
+-- 15. 55 岁后每年健康 -3（原 -6）
+do
+  local s = G.new({ difficulty = 2, seed = 17, age = 54 })
+  s.health, s.month = 90, 11
+  G.next_month(s) -- 进十二月：不再有月度自然衰减
+  ck(s.age == 54 and s.health == 90, "健康：54 岁月内不自然衰减", tostring(s.health))
+  G.next_month(s) -- 跨年 55 岁：年耗 -3
+  ck(s.age == 55, "年龄：跨年 55 岁", s.age)
+  ck(s.health == 87, "健康：55 岁后每年 -3", tostring(s.health))
+end
+
+-- 16. 朝臣月效加兵减半（原 7 → 3）
+do
+  local s = G.new({ difficulty = 2, seed = 18 })
+  local t0 = s.res.troops
+  G.court_effect(s)
+  local delta = s.res.troops - t0
+  ck(delta >= 1 and delta <= 5, "朝臣月效：加兵减半", delta)
 end
 
 print(string.format("== lib/game 月循环自检 ==  通过 %d / 失败 %d", pass, fail))

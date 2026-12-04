@@ -91,7 +91,7 @@ function S.draw(ctx, g, V)
   U.rowhit(hits, rx, 368, rw, 32, "action", "help")
 
   U.text(g, rx, 410, "年号 " .. ERAS[ei] .. " · 难度 " .. DIFFS[di], { size = "small" })
-  U.footer(g, U.hint(V, HINT), "v1.2")
+  U.footer(g, U.hint(V, HINT), "v1.3.3")
   return hits
 end
 

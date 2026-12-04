@@ -36,7 +36,7 @@ return {
   { id="f232", name="脱列哥那", role="fei", rank="后", family="宗室", age=40, origin="乃蛮部", beauty=78, talent=76, virtue=64, wit=88, bio="窝阔台之后，乃马真氏，夫死称制五年，擅立贵由，赏罚出于私门。性严酷而多疑，尝以私憾诛大臣，蒙古旧制由是渐坏，史家谓之乱政。" },
   { id="f233", name="海迷失", role="fei", rank="后", family="宗室", age=32, origin="斡亦剌部", beauty=80, talent=72, virtue=62, wit=80, bio="贵由之后，夫死称制，与诸王争立，朝政纷然，终为蒙哥所诛，投于河中。其行事乖张，宠信巫觋，朝野侧目，国事日非，蒙古史家少有称之者。" },
   { id="f234", name="也遂", role="fei", rank="妃", family="宗室", age=30, origin="塔塔尔部", beauty=86, talent=76, virtue=80, wit=84, bio="成吉思汗之妃，塔塔尔部人，尝以谏言止帝之怒，救免无辜者甚众。然其出身仇部，姊妹同侍，宫中颇有猜嫌，史传亦不尽以贤称之。" },
-  { id="f235", name="管道升", role="fei", rank="妃", family="书香", age=38, origin="吴兴", beauty=82, talent=94, virtue=86, wit=88, bio="字仲姬，赵孟俯之妻，工画墨竹，善书，与夫并称管赵，封魏国夫人。作我侬词以止夫纳妾之意，情辞婉切，然亦有人说其词近于俚俗。" },
+  { id="f235", name="管道升", role="fei", rank="妃", family="书香", age=38, origin="吴兴", beauty=82, talent=94, virtue=86, wit=88, bio="字仲姬，赵子昂之妻，工画墨竹，善书，与夫并称管赵，封魏国夫人。作我侬词以止夫纳妾之意，情辞婉切，然亦有人说其词近于俚俗。" },
   { id="f236", name="黄道婆", role="fei", rank="贵人", family="农家", age=48, origin="松江乌泥泾", beauty=68, talent=92, virtue=84, wit=80, bio="松江乌泥泾人，少流落崖州，学黎族纺织之法，归乡教民改进捍弹纺织之具，松江布衣被天下。终身未嫁，独居而终，乡人立祠祀之，或讥其不守妇道。" },
   { id="f237", name="珠帘秀", role="fei", rank="才人", family="乐户", age=29, origin="大都", beauty=90, talent=88, virtue=52, wit=84, bio="元杂剧名伶，本姓朱，行四，艺冠一时，关汉卿、卢挚诸人多与之唱和。其歌喉婉转，能传幽怨之情，然以色艺事人，士大夫既爱其才又轻其贱。" },
   { id="f238", name="凝香儿", role="fei", rank="妃", family="乐户", age=23, origin="大都", beauty=88, talent=82, virtue=50, wit=76, bio="元顺帝之妃，本教坊舞女，善舞，能作翻冠飞履之态，帝宠之，号凝香儿。然其以歌舞邀宠，与诸妃争妒，宫闱之内，颇有秽闻流传于外。" },

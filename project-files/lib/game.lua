@@ -15,7 +15,10 @@ local DIG = { "零", "一", "二", "三", "四", "五", "六", "七", "八", "�
 local DEPTS = { "吏", "户", "礼", "兵", "刑", "工" }
 local STATE_KEYS = { "year", "month", "age", "era", "difficulty", "stats", "res", "health", "harem",
   "heirs", "court", "edicts", "flags", "log", "rng", "ended", "phase", "queue", "pending", "month_effects" }
-local END_T = { death_ill = "病逝", rebellion = "民变", mutiny = "兵变", long_life = "寿终", prosper = "盛世" }
+local END_T = { shengshi = "盛世", zhongxing = "中兴", chanzang = "禅让", shoucheng = "守成",
+  shouzhong = "寿终正寝", pianan = "偏安", baowang = "暴亡", wangguo = "亡国", beifei = "被废",
+  -- 旧存档/旧数据 id 兼容，避免读档后显示成裸 id
+  death_ill = "病逝", rebellion = "民变", mutiny = "兵变", long_life = "寿终", prosper = "盛世" }
 local END_X = { death_ill = "积劳成疾，崩于乾清宫。", rebellion = "流民四起，京师陷落。",
   mutiny = "禁军哗变，宫门洞开。", long_life = "在位日久，寿终正寝。", prosper = "海内殷富，四夷宾服。" }
 
@@ -65,6 +68,16 @@ local EVLIST = as_list(EVM, "events")
 if not EVLIST or #EVLIST == 0 then EVLIST = FB_EVENTS end
 local DECLIST = as_list(DECM, "decrees")
 if not DECLIST or #DECLIST == 0 then DECLIST = FB_DECREES end
+local ENDLIST = as_list(ENDM) or {}
+-- 粮市：和籴（银→粮）/粜粮（粮→银），与常诏分开计月，每月各一次
+local FB_TRADES = {
+  { id = "grain_buy", name = "和籴", hint = "银-20 粮+40", cost = { gold = 20 },
+    effect = { grain = 40 }, trade = "buy" },
+  { id = "grain_sell", name = "粜粮", hint = "粮-40 银+20", cost = { grain = 40 },
+    effect = { gold = 20 }, trade = "sell" },
+}
+local TRADES = as_list(type(DECM) == "table" and DECM.trades or nil)
+if not TRADES or #TRADES == 0 then TRADES = FB_TRADES end
 local ENEMIES = { { name = "匈奴", power = 70, loot = 40 }, { name = "南越", power = 45, loot = 25 },
   { name = "西羌", power = 50, loot = 20 }, { name = "高丽", power = 30, loot = 15 } }
 
@@ -141,6 +154,10 @@ local function take_name(s, kind, used)
   end
   return pool[RNG.range(s, 1, #pool)]
 end
+local function ending_view(id, x)
+  return { id = id, title = x.title or x.name or END_T[id] or id,
+    name = x.name, grade = x.name or x.grade, rank = int(x.rank, 5), text = x.text or "" }
+end
 local function ending(id)
   local m = ENDM
   if type(m) == "table" then
@@ -150,11 +167,12 @@ local function ending(id)
       if ok and r ~= nil then v = r end
     end
     if type(v) == "string" then return { id = id, title = END_T[id] or id, text = v } end
-    if type(v) == "table" then return { id = id, title = v.title or END_T[id] or id, text = v.text or "" } end
-    for _, x in ipairs(m) do
-      if type(x) == "table" and x.id == id then
-        return { id = id, title = x.title or END_T[id] or id, text = x.text or "" }
-      end
+    if type(v) == "table" then return ending_view(id, v) end
+    for _, x in ipairs(ENDLIST) do
+      if type(x) == "table" and x.id == id then return ending_view(id, x) end
+    end
+    for _, x in ipairs(ENDLIST) do -- 容忍按 name 传入
+      if type(x) == "table" and x.name == id then return ending_view(id, x) end
     end
   end
   return { id = id, title = END_T[id] or id, text = END_X[id] or "朕崩于位，社稷易主。" }
@@ -274,7 +292,8 @@ function G.tax_rate(s) return TAX[clamp(int(s.difficulty, 1), 1, 3)] or 1000 end
 local function tax_of(s) -- 税银 = pop*0.012*corr/100*rate → pop*12*corr*rate/1e8，四舍五入
   return round_div(int(s.res.pop, 0) * 12 * int(s.res.corr, 0) * G.tax_rate(s), 100000000)
 end
-local function upkeep_of(s) return round_div(int(s.res.troops, 0) * 16, 10) end
+-- 每兵月耗 0.8 石（原 1.6）：troops*8/10，四舍五入
+local function upkeep_of(s) return round_div(int(s.res.troops, 0) * 8, 10) end
 local function grain_in_of(s) -- 粮入：每月 pop*0.05*min/100；九、十月秋收再加 0.15 份
   local pop, minv, m = int(s.res.pop, 0), int(s.stats.min, 0), int(s.month, 1)
   local g = pop * 8 * minv // 10000
@@ -384,10 +403,10 @@ function G.court_effect(s)
     if d == "吏" then G.apply(s, { corr = 1 + skill // 60 })
     elseif d == "户" then G.apply(s, { gold = 1 + skill // 25 })
     elseif d == "礼" then G.apply(s, { wei = 1 + wis // 80 })
-    elseif d == "兵" then G.apply(s, { troops = 1 + mart // 30 })
+    elseif d == "兵" then G.apply(s, { troops = math.max(1, (1 + mart // 30) // 2) })
     elseif d == "刑" then G.apply(s, { corr = skill // 50, min = 1 })
     elseif d == "工" then G.apply(s, { tech = 1 + wis // 60 })
-    elseif d == "军" then G.apply(s, { troops = 2 + mart // 25 })
+    elseif d == "军" then G.apply(s, { troops = math.max(1, (2 + mart // 25) // 2) })
     end
     if inte < 35 and RNG.chance(s, 120) then
       c.loyalty = clamp(int(c.loyalty, 50) - 3, 0, 100)
@@ -402,17 +421,26 @@ end
 local function settle(s)
   s.month_effects = {}
   local tax, up, gin = tax_of(s), upkeep_of(s), grain_in_of(s)
-  s.flags.monthly = { tax = tax, upkeep = up, grain_in = gin, gold = tax, grain = gin - up }
+  s.flags.monthly = { tax = tax, upkeep = up, grain_in = gin,
+    grain_net = gin - up, gold = tax, grain = gin - up }
   G.apply(s, { gold = tax, grain = gin - up })
   s.flags.deficit_gold = int(s.res.gold, 0) < 0
-  s.flags.deficit_grain = int(s.res.grain, 0) < 0
-  s.flags.deficit = s.flags.deficit_gold or s.flags.deficit_grain
+  -- 粮荒按「连续月数」计：单月缺口只记账，连压两月才伤民/军，不做单月硬时钟
+  local grain_short = int(s.res.grain, 0) < 0
+  if grain_short then
+    s.flags.grain_deficit_months = int(s.flags.grain_deficit_months, 0) + 1
+  else
+    s.flags.grain_deficit_months = 0
+  end
+  s.flags.deficit_grain = grain_short
+  s.flags.deficit = s.flags.deficit_gold or grain_short
   if s.flags.deficit_gold then G.apply(s, { min = -2, wang = -1 }) end
-  if s.flags.deficit_grain then G.apply(s, { min = -2, jun = -1 }) end
+  local grain_penalty = grain_short and int(s.flags.grain_deficit_months, 0) >= 2
+  s.flags.grain_penalty = grain_penalty
+  if grain_penalty then G.apply(s, { min = -1, jun = -1 }) end
   if int(s.res.gold, 0) < 0 then s.res.gold = 0 end
   if int(s.res.grain, 0) < 0 then s.res.grain = 0 end
   G.court_effect(s)
-  G.apply(s, { health = -(1 + int(s.age, 16) // 20) })
   if int(s.health, 0) > 0 and int(s.health, 0) < 60 then G.apply(s, { health = 1 }) end -- 太医调养
 end
 -- 当月结算（税银/粮入/耗粮/健康）→ 结局 → 抽折子
@@ -424,7 +452,7 @@ function G.start_month(s)
   G.draw_issues(s)
   return s
 end
--- 推进一月：跨年 age+1、清诏令、55 岁起每年 -6；再结算新月份
+-- 推进一月：跨年 age+1、清诏令、55 岁起每年 -3；再结算新月份
 function G.next_month(s)
   if s.ended then return s end
   local m = int(s.month, 1) + 1
@@ -432,22 +460,58 @@ function G.next_month(s)
     m = 1
     s.year, s.age = int(s.year, 1) + 1, int(s.age, 16) + 1
     s.edicts, s.flags.keju_year, s.flags.decree_month = {}, s.year, nil
-    if s.age >= 55 then G.apply(s, { health = -6 }) end
+    if s.age >= 55 then G.apply(s, { health = -3 })
+    elseif s.age >= 40 then G.apply(s, { health = -2 }) end
     push_log(s, date_text(s) .. "，新岁，改元如故。")
   end
   s.month = m
   return G.start_month(s)
 end
--- 结局：health > min > jun，其次寿终/盛世；设置 ended 与 phase=over
+-- 结局条件求值：见 lib/data/endings.lua 的 cond 约定
+local COND_STAT = { wang = true, min = true, jun = true, wei = true, cai = true, de = true }
+local COND_RES = { gold = true, grain = true, troops = true, pop = true, corr = true, tech = true }
+local function cond_cur(s, k)
+  if COND_STAT[k] then return int(s.stats[k], 0) end
+  if COND_RES[k] then return int(s.res[k], 0) end
+  if k == "health" then return int(s.health, 0) end
+  if k == "age" then return int(s.age, 16) end
+  if k == "year" then return int(s.year, 1) end
+end
+local function cond_ok(s, cond)
+  if type(cond) ~= "table" then return false end
+  local n = 0
+  for k, v in pairs(cond) do
+    local key, is_max = tostring(k), false
+    local base = string.match(key, "^(.-)_max$")
+    if base then key, is_max = base, true end
+    local cur = cond_cur(s, key)
+    if cur == nil then return false end
+    if is_max then
+      if cur > int(v, 0) then return false end
+    elseif cur < int(v, 0) then
+      return false
+    end
+    n = n + 1
+  end
+  return n > 0
+end
+-- 结局：先按 endings.lua 的 cond/prio 判定，全部不中再对必死之局兜底
 function G.check_end(s)
   if s.ended then return s.ended end
-  local id
-  if int(s.health, 0) <= 0 then id = "death_ill"
-  elseif int(s.stats.min, 0) <= 0 then id = "rebellion"
-  elseif int(s.stats.jun, 0) <= 0 then id = "mutiny"
-  elseif int(s.age, 0) >= 70 then id = "long_life"
-  elseif int(s.age, 0) >= 60 and int(s.stats.min, 0) >= 80 and int(s.stats.wei, 0) >= 80
-    and int(s.stats.cai, 0) >= 80 then id = "prosper" end
+  local pick, best
+  for _, e in ipairs(ENDLIST) do
+    if type(e) == "table" and cond_ok(s, e.cond) then
+      local pr = int(e.prio, int(e.rank, 9))
+      if not pick or pr < best then pick, best = e, pr end
+    end
+  end
+  local id = pick and pick.id
+  if not id then -- 兜底：无 cond 命中时仍保证必死之局有结局
+    if int(s.health, 0) <= 0 then id = "baowang"
+    elseif int(s.stats.min, 0) <= 0 then id = "wangguo"
+    elseif int(s.stats.jun, 0) <= 0 then id = "beifei"
+    elseif int(s.age, 0) >= 70 then id = "shouzhong" end
+  end
   if id then
     s.ended, s.phase = ending(id), "over"
     push_log(s, "——" .. tostring(s.ended.text or ""))
@@ -455,30 +519,69 @@ function G.check_end(s)
   return s.ended
 end
 
--- ---------- 诏令 ----------
+-- ---------- 诏令与粮市 ----------
 local function cost_of(d)
   local c = d.cost
   if type(c) == "number" then return int(c, 0), 0 end
   if type(c) == "table" then return int(c.gold, 0), int(c.grain, 0) end
   return 0, 0
 end
+local function month_key(s) return int(s.year, 1) * 12 + int(s.month, 1) end
+local function find_decree(id)
+  for _, d in ipairs(DECLIST) do if d.id == id then return d end end
+  for _, d in ipairs(TRADES) do if d.id == id then return d end end
+end
+-- 粮市用 flags 里的绝对月键记「本月已办」，与常诏的每月一道互不影响
+local function trade_flag(d) return d.trade == "sell" and "trade_sell_month" or "trade_buy_month" end
+local function trade_used(s, d) return int(s.flags[trade_flag(d)], 0) == month_key(s) end
 function G.decree_list(s)
-  local out, key = {}, int(s.year, 1) * 12 + int(s.month, 1)
-  for _, d in ipairs(DECLIST) do
+  local out, key, seen = {}, month_key(s), {}
+  local function row(d)
+    if type(d) ~= "table" or not d.id or seen[d.id] then return end
+    seen[d.id] = true
     local gold, grain = cost_of(d)
     local afford = int(s.res.gold, 0) >= gold and int(s.res.grain, 0) >= grain
+    local used, ok
+    if d.trade then
+      used = trade_used(s, d)
+      ok = afford and not used
+    else
+      used = s.edicts[d.id] == true
+      ok = afford and not used and s.flags.decree_month ~= key
+    end
     out[#out + 1] = { id = d.id, name = d.name or d.id, hint = d.hint or "",
-      cost = { gold = gold, grain = grain }, used = s.edicts[d.id] == true, afford = afford,
-      ok = afford and not s.edicts[d.id] and s.flags.decree_month ~= key }
+      cost = { gold = gold, grain = grain }, used = used, afford = afford,
+      ok = ok, trade = d.trade or nil }
   end
+  for _, d in ipairs(DECLIST) do row(d) end
+  for _, d in ipairs(TRADES) do row(d) end -- 粜粮不在常诏表内，追加为第 17 行
   return out
 end
+-- 粮市：和籴/粜粮各自每月限一次，不占常诏名额、不受 s.edicts 年锁
+function G.trade(s, id)
+  local d = find_decree(id)
+  if not d or not d.trade then return { ok = false, text = "无此粮市。" } end
+  local key, flag = month_key(s), trade_flag(d)
+  if int(s.flags[flag], 0) == key then
+    return { ok = false, text = d.trade == "sell" and "本月已粜粮，且待来月。" or "本月已和籴，且待来月。" }
+  end
+  local gold, grain = cost_of(d)
+  if int(s.res.gold, 0) < gold or int(s.res.grain, 0) < grain then
+    return { ok = false, text = "钱粮不足。" }
+  end
+  G.apply(s, { gold = -gold, grain = -grain })
+  G.apply(s, d.effect or {})
+  s.flags[flag] = key
+  local text = "粮市已行：" .. tostring(d.name or id)
+  push_log(s, text)
+  return { ok = true, text = text }
+end
 function G.apply_decree(s, id)
-  local key = int(s.year, 1) * 12 + int(s.month, 1)
-  if s.flags.decree_month == key then return { ok = false, text = "本月诏令已下，且待来月。" } end
-  local d
-  for _, x in ipairs(DECLIST) do if x.id == id then d = x end end
+  local d = find_decree(id)
   if not d then return { ok = false, text = "无此诏令。" } end
+  if d.trade then return G.trade(s, id) end
+  local key = month_key(s)
+  if s.flags.decree_month == key then return { ok = false, text = "本月诏令已下，且待来月。" } end
   if s.edicts[id] then return { ok = false, text = "此诏本年已行。" } end
   local gold, grain = cost_of(d)
   if int(s.res.gold, 0) < gold or int(s.res.grain, 0) < grain then return { ok = false, text = "钱粮不足。" } end
@@ -738,6 +841,7 @@ local function issue_view(e)
 end
 -- 只读快照：字符串/整数/布尔/表，无函数、无环，可直接 JSON 化（<12KB）
 function G.save_view(s)
+  local tax, up, gin = tax_of(s), upkeep_of(s), grain_in_of(s)
   return {
     version = 1, year = int(s.year, 1), month = int(s.month, 1), age = int(s.age, 16),
     era = tostring(s.era or "承平"), difficulty = clamp(int(s.difficulty, 1), 1, 3),
@@ -751,7 +855,12 @@ function G.save_view(s)
       return q
     end)(), pending = plain(s.pending), month_effects = plain(s.month_effects),
     derived = {
-      date_text = date_text(s), tax = tax_of(s), upkeep = upkeep_of(s), grain_in = grain_in_of(s),
+      date_text = date_text(s), tax = tax, upkeep = up, grain_in = gin,
+      grain_net = gin - up,
+      -- 明细供 UI 直接显示本月收支；与 settle 写入的 flags.monthly 同口径
+      monthly = { tax = tax, upkeep = up, grain_in = gin, grain_net = gin - up },
+      grain_short = int(s.flags.grain_deficit_months, 0),
+      grain_penalty = s.flags.grain_penalty == true,
       tax_rate = G.tax_rate(s), statline = G.statline(s), court_n = #s.court, heir_n = #s.heirs,
       deficit = { gold = int(s.res.gold, 0) < 0, grain = int(s.res.grain, 0) < 0 },
       harem_n = #(s.harem or {}), court_max = COURT_MAX, harem_max = HAREM_MAX,

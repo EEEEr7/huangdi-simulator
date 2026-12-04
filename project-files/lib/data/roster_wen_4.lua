@@ -4,7 +4,7 @@
 return {
   { id="w196", name="刘基", role="wen", dept="吏", office="御史中丞", age=65, origin="处州青田", faction="法家", loyalty=80, ability=92, wisdom=96, martial=25, integrity=74, bio="明初谋臣，佐太祖定天下，料事如神，尤精象纬，兼通兵法，官至御史中丞，世称其才。性刚嫉恶，与淮西勋贵不合，晚年韬光自守，忧谗畏讥。" },
   { id="w197", name="危素", role="wen", dept="礼", office="礼部尚书", age=69, origin="抚州金溪", faction="儒门", loyalty=62, ability=78, wisdom=88, martial=10, integrity=70, bio="元末官至礼部尚书，掌修国史，入明后续修元史，熟于朝章典故，士林推其博洽。性狷介寡合，尝以失节之讥自苦，晚岁郁郁而终。" },
-  { id="w198", name="赵孟俯", role="wen", dept="礼", office="翰林学士承旨", age=68, origin="湖州吴兴", faction="宗室", loyalty=55, ability=85, wisdom=90, martial=8, integrity=66, bio="宋室后裔，入元官至翰林学士承旨，书画冠绝当世，尤精楷行，片纸只字人争宝之。性谦退随和，然以宗室事二姓，常为清议所讥。" },
+  { id="w198", name="赵孟俯", role="wen", dept="礼", office="翰林学士承旨", age=68, origin="湖州吴兴", faction="宗室", loyalty=55, ability=85, wisdom=90, martial=8, integrity=66, bio="宋室后裔，字子昂，入元官至翰林学士承旨，书画冠绝当世，尤精楷行，片纸只字人争宝之。性谦退随和，然以宗室事二姓，常为清议所讥。" },
   { id="w199", name="欧阳玄", role="wen", dept="礼", office="翰林学士承旨", age=68, origin="潭州浏阳", faction="儒门", loyalty=75, ability=80, wisdom=90, martial=8, integrity=78, bio="博通经史，主修辽金宋三史，笔削谨严，朝廷典册多出其手，为一代文宗。性嗜酒善谑，立朝少所建白，时论惜其才未尽用。" },
   { id="w200", name="虞集", role="wen", dept="礼", office="翰林直学士", age=65, origin="临川崇仁", faction="儒门", loyalty=70, ability=75, wisdom=88, martial=8, integrity=80, bio="元代文宗朝翰林直学士，诗文典雅，朝廷典册多出其手，士林奉为楷模。性耿直不容于权贵，屡遭排挤，遂以病归里讲学。" },
   { id="w201", name="许衡", role="wen", dept="礼", office="国子祭酒", age=65, origin="怀州河内", faction="儒门", loyalty=78, ability=72, wisdom=90, martial=5, integrity=85, bio="元初大儒，倡程朱之学，官至国子祭酒，教胄子以躬行为先，学者称鲁斋先生。性拘谨守礼，遇事少变通，尝因议法不合而辞归。" },

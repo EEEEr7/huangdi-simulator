@@ -12,7 +12,7 @@ local function cells(row)
     { s = "智" .. tostring(row.wisdom or 0), w = 56 },
     { s = "忠" .. tostring(row.loyalty or 0), w = 56 },
     { s = tostring(row.dept or "") .. "部", w = 56 },
-    { s = tostring(row.origin or ""), w = 190, align = "right" },
+    { s = tostring(row.origin or ""), w = 150, align = "right" },
   }
 end
 
@@ -22,7 +22,7 @@ function S.draw(ctx, g, V)
   local hits = U.page(ctx, g, V, { tab = "court_list", hint = HINT })
   local x, w = 256, 524
 
-  U.section(g, x, 74, w, "新科进士")
+  U.section(g, x, 74, w - 140, "新科进士")
   U.text(g, x + w, 78, "共 " .. tostring(#rows) .. " 人", { size = "small", align = "right" })
 
   if #rows == 0 then
@@ -36,7 +36,7 @@ function S.draw(ctx, g, V)
   end
 
   local row = rows[V.cursor or 1] or {}
-  local by, bh = 214, 138
+  local by, bh = 214, 116
   U.rect(g, x, by, w, bh)
   U.text(g, x + 12, by + 24, tostring(row.name or "-"),
     { size = "medium", valign = "middle", maxw = 240 })
@@ -44,7 +44,8 @@ function S.draw(ctx, g, V)
     tostring(row.dept or "") .. "部 · " .. tostring(row.office or "待授"),
     { size = "small", align = "right", valign = "middle" })
   U.hline(g, x + 8, by + 36, w - 16)
-  U.body(g, x + 12, by + 44, w - 24, 82, tostring(row.bio or "名册未录小传。"), { size = "small" })
+  U.body(g, x + 12, by + 44, w - 24, 66, tostring(row.bio or "名册未录小传。"),
+    { size = "small", overflow = "ellipsis" })
 
   local cap = G.court_count and G.court_count(gs) or #(gs.court or {})
   local cmax = G.court_max and G.court_max() or 12

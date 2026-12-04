@@ -6,7 +6,7 @@ local S = {}
 local HINT = "▲▼ 选边患　OK 查看　左右 页签"
 local NAMES = { "北狄", "南蛮", "西羌" }
 local PER = 3
-local SY, RY, RH = 78, 100, 32
+local SY, RY, RH = 130, 154, 30
 
 local function targets_of(gs)
   local t = gs.war_targets or gs.war or gs.targets
@@ -26,6 +26,7 @@ function S.draw(ctx, g, V)
   if sel < 1 then sel = 1 end
   if n > 0 and sel > n then sel = n end
 
+  U.scene(ctx, g, V, "s_war", x, 78, w, 58)
   U.section(g, x, SY, w, "边患")
 
   for i = 1, math.min(PER, math.max(n, 1)) do
@@ -44,26 +45,23 @@ function S.draw(ctx, g, V)
 
   -- 详情
   local t = rows[sel] or {}
-  local by, bh = 200, 150
+  local by, bh = 250, 90
   U.rect(g, x, by, w, bh)
-  U.text(g, x + 12, by + 32, tostring(t.name or "-") .. "　" ..
+  U.text(g, x + 12, by + 26, tostring(t.name or "-") .. "　" ..
     tostring(t.relation or ""), { size = "medium", valign = "middle", maxw = 300 })
-  U.text(g, x + w - 12, by + 32,
+  U.text(g, x + w - 12, by + 26,
     t.chance and ("胜算 " .. tostring(t.chance) .. "%") or "胜算未探",
     { size = "small", align = "right", valign = "middle" })
-  U.hline(g, x + 8, by + 44, w - 16)
+  U.hline(g, x + 8, by + 36, w - 16)
   local note = tostring(t.note or t.desc or "")
   if note == "" then note = "边关消息未至，敌情不明。可先遣使探之。" end
-  U.body(g, x + 12, by + 52, w - 24, 40, note, { size = "small" })
+  U.body(g, x + 12, by + 38, w - 24, 16, note, { size = "small" })
 
   local st, res = gs.stats or {}, gs.res or {}
-  U.text(g, x + 12, by + 100,
-    "兵力 " .. tostring(res.troops or 0) .. " 万　粮草 " .. tostring(res.grain or 0) ..
-    " 万石　军心 " .. tostring(st.jun or 0),
-    { size = "small", maxw = w - 24 })
-  U.text(g, x + 12, by + 126,
-    "库银 " .. tostring(res.gold or 0) .. " 万贯　民心 " .. tostring(st.min or 0) ..
-    "　健康 " .. tostring(gs.health or 0),
+  U.text(g, x + 12, by + 62,
+    "兵" .. tostring(res.troops or 0) .. " 粮" .. tostring(res.grain or 0) ..
+    " 银" .. tostring(res.gold or 0) .. " 民" .. tostring(st.min or 0) ..
+    " 军" .. tostring(st.jun or 0) .. " 健" .. tostring(gs.health or 0),
     { size = "small", maxw = w - 24 })
 
   local gap = 8

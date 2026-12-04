@@ -5,7 +5,7 @@ local S = {}
 
 local HINT = "▲▼ 选人　名册 看全量　左右 页签"
 local PER = 5
-local SY, RY = 78, 100
+local SY, RY = 128, 150
 
 local function court_of(gs)
   local c = gs.court
@@ -23,7 +23,8 @@ function S.draw(ctx, g, V)
   if sel < 1 then sel = 1 end
   if n > 0 and sel > n then sel = n end
 
-  U.section(g, x, SY, w, "朝臣")
+  U.scene(ctx, g, V, "s_court", x, 76, w, 52)
+  U.section(g, x, SY, w - 140, "朝臣")
   U.text(g, x + w, SY, "在册 " .. tostring(n) .. " 人", { size = "small", align = "right" })
 
   if n == 0 then
@@ -39,7 +40,7 @@ function S.draw(ctx, g, V)
         { s = tostring(c.dept or "-"), w = 96 },
         { s = "忠 " .. tostring(c.loyalty or 0), w = 84 },
         { s = "才 " .. tostring(c.skill or 0), w = 84 },
-        { s = tostring(c.title or (c.chief and "主官" or "属官")), w = 60, align = "right" },
+        { s = tostring(c.title or (c.chief and "主官" or "属官")), w = 96, align = "right" },
       }, { selected = (i == sel) })
       U.rowhit(hits, x, ry, w, 26, "select", i)
     end
@@ -47,7 +48,7 @@ function S.draw(ctx, g, V)
 
   -- 详情
   local c = rows[sel] or {}
-  local by, bh = 252, 92
+  local by, bh = 300, 48
   U.rect(g, x, by, w, bh)
   U.text(g, x + 12, by + 26, tostring(c.name or "-"),
     { size = "medium", valign = "middle", maxw = 220 })
@@ -55,7 +56,7 @@ function S.draw(ctx, g, V)
     tostring(c.dept or "") .. (c.title and (" · " .. tostring(c.title)) or ""),
     { size = "small", align = "right", valign = "middle" })
   U.hline(g, x + 8, by + 36, w - 16)
-  U.body(g, x + 12, by + 46, w - 24, 38,
+  U.body(g, x + 12, by + 40, w - 24, 10,
     tostring(c.note or c.desc or
       ("忠诚 " .. tostring(c.loyalty or 0) .. " · 才具 " .. tostring(c.skill or 0) ..
         "。差遣未定，可任可罢。")),
@@ -77,14 +78,14 @@ function S.draw(ctx, g, V)
   end
   U.bicon(ctx, g, x, 398, 148, 32, "act_book", "开科取士", {})
   U.rowhit(hits, x, 398, 148, 32, "ok", "keju")
-  U.bicon(ctx, g, x + 156, 398, 88, 32, "act_portrait", "画像", { disabled = not ok })
+  U.bicon(ctx, g, x + 156, 398, 96, 32, "act_portrait", "画像", { disabled = not ok })
   if ok then
-    U.rowhit(hits, x + 156, 398, 88, 32, "action", "person:m:" .. tostring(sel))
+    U.rowhit(hits, x + 156, 398, 96, 32, "action", "person:m:" .. tostring(sel))
   end
-  U.bicon(ctx, g, x + 252, 398, 110, 32, "act_roster", "名册", {})
-  U.rowhit(hits, x + 252, 398, 110, 32, "action", "roster:wen")
-  U.text(g, x + w, 414, "三年一科 · 名册四百",
-    { size = "small", align = "right", valign = "middle", maxw = 150 })
+  U.bicon(ctx, g, x + 260, 398, 110, 32, "act_roster", "名册", {})
+  U.rowhit(hits, x + 260, 398, 110, 32, "action", "roster:wen")
+  U.text(g, x + w, 462, "三年一科 · 名册四百",
+    { size = "small", align = "right", valign = "middle", maxw = 300 })
   return hits
 end
 
