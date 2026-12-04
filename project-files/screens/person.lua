@@ -32,7 +32,7 @@ function S.draw(ctx, g, V)
     hint = "BACK 返回", right = p.kind == "c" and "后宫画像" or "臣僚画像",
   })
   local art = tostring(p.art or "")
-  U.text(g, 24, 54, p.title or "人物画像", { size = "medium", maxw = 320 })
+  U.text(g, 24, 46, p.title or "人物画像", { size = "medium", maxw = 320 })
   U.hline(g, 24, 76, 300)
   if art ~= "" then
     U.portrait(ctx, g, V, art, 24, 88, 240, 300)
@@ -44,7 +44,7 @@ function S.draw(ctx, g, V)
   local x, w = 288, 480
   U.text(g, x, 96, tostring(p.name or ""), { size = "large", maxw = w })
   U.text(g, x, 132, tostring(p.sub or ""), { size = "small", maxw = w })
-  U.hline(g, x, 158, w)
+  U.hline(g, x, 160, w)
   local lines = p.lines or {}
   local many = #lines > 5
   for i = 1, math.min(#lines, 6) do

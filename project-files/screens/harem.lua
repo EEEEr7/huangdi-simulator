@@ -5,8 +5,8 @@ local U = require("ui")
 local S = {}
 
 local HINT = "▲▼ 选择　名册 看全量　左右 页签"
-local MAX_ROW = 4
-local SY, RY, RH, RHH = 74, 172, 26, 24   -- 标题 / 首行 / 行距 / 行高
+local MAX_ROW = 5
+local SY, RY, RH = 72, 102, 30   -- 标题 / 首行 / 行距
 
 local function safe(t)
   return type(t) == "table" and t or {}
@@ -40,27 +40,28 @@ local function draw_consorts(g, hits, rows, count, sel, x, w, picking)
         { s = "皇子 " .. tostring(r.son or 0), w = 96, align = "right" },
       }
     end
-    U.row(g, x, ry, w, RHH, cells, { selected = (gi == sel) })
-    U.rowhit(hits, x, ry, w, RHH, "select", gi)
+    U.row(g, x, ry, w, 28, cells, { selected = (gi == sel) })
+    U.rowhit(hits, x, ry, w, 28, "select", gi)
   end
 end
 
 local function draw_heirs(g, V, hits, heirs, x, w)
-  U.section(g, x, 278, w, "子嗣")
+  U.section(g, x, 252, w, "子嗣")
   if #heirs == 0 then
-    U.empty(g, x, 296, w, 42, "尚无子嗣。临幸后宫，或可绵延国祚。")
+    U.paper(g, x, 274, w, 54)
+    U.empty(g, x, 276, w, 50, "尚无子嗣。临幸后宫，或可绵延国祚。")
     return
   end
   for i = 1, math.min(3, #heirs) do
     local h = heirs[i] or {}
-    U.text(g, x, 296 + (i - 1) * 20,
+    U.text(g, x, 274 + (i - 1) * 22,
       tostring(h.name or "-") .. "　" .. tostring(h.age or 0) .. " 岁　生母 " ..
       tostring(h.mother or "-") .. "　才具 " .. tostring(h.intel or 0) ..
       (h.crown and "　【储君】" or ""),
       { size = "small", maxw = w - 160 })
   end
   if #heirs > 3 then
-    U.text(g, x + w, 296 + 2 * 20, "… 另有 " .. tostring(#heirs - 3) .. " 人",
+    U.text(g, x + w, 274 + 2 * 22, "… 另有 " .. tostring(#heirs - 3) .. " 人",
       { size = "small", align = "right" })
   end
 end
@@ -76,49 +77,34 @@ function S.draw(ctx, g, V)
   if #rows > 0 and sel > #rows then sel = #rows end
 
   U.section(g, x, SY, w, picking and "待选秀女" or "六宫")
-  U.scene(ctx, g, V, picking and "s_harem" or "s_harem", x, 92, w, 74)
+  U.paper(g, x - 2, 100, w + 4, math.min(MAX_ROW, #rows) * RH + 10)
   draw_consorts(g, hits, rows, MAX_ROW, sel, x, w, picking)
 
   local heirs = safe(gs.heirs)
   if picking then
-    -- 候选详情：列表下方一块，y 随行数走；家世收进框里，不再用「家世」小节压住列表
     local cur = rows[sel] or {}
-    local n = math.min(MAX_ROW, #rows)
-    local dy = RY + n * RH + 4
-    local bh = math.min(92, 342 - dy)
-    if #rows > 0 and bh >= 30 then
-      U.rect(g, x, dy, w, bh)
-      U.body(g, x + 12, dy + 10, w - 24, bh - 16,
-        tostring(cur.desc or cur.family or "礼部呈册，尚未详录家世。"),
-        { size = "small", overflow = "ellipsis" })
-    end
+    U.section(g, x, 252, w, "家世")
+    U.body(g, x, 270, w, 60,
+      tostring(cur.desc or cur.family or "礼部呈册，尚未详录家世。"),
+      { size = "small" })
   else
-    -- 妃嫔少时补一张「侍寝档案」，高度按剩余空间收；行数多时让位给「子嗣」
+    -- 妃嫔少时补一张「侍寝档案」，免得中间空一大片
     local dy = RY + math.min(MAX_ROW, #rows) * RH + 4
-    local avail = 274 - dy
-    if #rows > 0 and avail >= 34 then
+    if #rows > 0 and dy < 232 then
       local r = rows[sel] or {}
+      local box_h = math.min(96, 240 - dy)
+      U.paper(g, x, dy - 2, w, box_h + 4)
+      U.rect(g, x, dy, w, box_h)
       local tw = w - 20
-      local stat = "位分 " .. tostring(r.title or (r.wife and "皇后" or "妃嫔")) ..
-        "　恩宠 " .. tostring(r.favor or 0) .. "　皇子 " .. tostring(r.son or 0)
-      if avail >= 80 then
-        -- 三行：名 + 位分/恩宠/皇子 + 小传（当前列数下用不到，留给以后腾空间时）
-        U.rect(g, x, dy, w, 80)
-        U.text(g, x + 10, dy + 4, tostring(r.name or ""), { size = "medium", maxw = tw })
-        U.text(g, x + 10, dy + 30, stat, { size = "small", maxw = tw })
-        U.text(g, x + 10, dy + 54,
+      U.text(g, x + 10, dy + 18, tostring(r.name or ""), { size = "medium", maxw = tw })
+      U.text(g, x + 10, dy + 42,
+        "位分 " .. tostring(r.title or (r.wife and "皇后" or "妃嫔")) ..
+        "　恩宠 " .. tostring(r.favor or 0) .. "　皇子 " .. tostring(r.son or 0),
+        { size = "small", maxw = tw })
+      if box_h >= 84 then
+        U.text(g, x + 10, dy + 64,
           tostring(r.desc or r.note or "礼部册载：出身清白，性行温良。"),
           { size = "small", maxw = tw })
-      elseif avail >= 56 then
-        -- 两行：名（24px 行高）+ 位分/恩宠/皇子（20px），56 高收得住
-        U.rect(g, x, dy, w, 56)
-        U.text(g, x + 10, dy + 4, tostring(r.name or ""), { size = "medium", maxw = tw })
-        U.text(g, x + 10, dy + 32, stat, { size = "small", maxw = tw })
-      else
-        -- 只剩一行：名与位分合并，34 高
-        U.rect(g, x, dy, w, 34)
-        U.text(g, x + 10, dy + 17, tostring(r.name or "") .. "　" .. stat,
-          { size = "small", valign = "middle", maxw = tw })
       end
     end
     draw_heirs(g, V, hits, heirs, x, w)
@@ -138,12 +124,13 @@ function S.draw(ctx, g, V)
   }
   for i = 1, #btns do
     local b = btns[i]
-    local by = 358
+    local by = 348
     U.bicon(ctx, g, bx, by, bw, 34, b.icon, b.label, { selected = b.selected, disabled = b.disabled })
     if not b.disabled then U.rowhit(hits, bx, by, bw, 34, b.cmd, b.arg) end
     bx = bx + bw + gap
   end
-  U.text(g, x, 404, picking and "选秀一次，后宫添一人。"
+  U.paper(g, x, 396, w, 26)
+  U.text(g, x, 402, picking and "选秀一次，后宫添一人。"
     or ("在宫 " .. tostring(#rows) .. " 人 · 名册三百，可自选入。"),
     { size = "small", valign = "middle", maxw = 360 })
   return hits

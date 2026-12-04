@@ -5,7 +5,7 @@ local S = {}
 
 local HINT = "▲▼ 选人　名册 看全量　左右 页签"
 local PER = 5
-local SY, RY = 128, 150
+local SY, RY = 78, 100
 
 local function court_of(gs)
   local c = gs.court
@@ -23,7 +23,6 @@ function S.draw(ctx, g, V)
   if sel < 1 then sel = 1 end
   if n > 0 and sel > n then sel = n end
 
-  U.scene(ctx, g, V, "s_court", x, 76, w, 52)
   U.section(g, x, SY, w - 140, "朝臣")
   U.text(g, x + w, SY, "在册 " .. tostring(n) .. " 人", { size = "small", align = "right" })
 
@@ -48,15 +47,14 @@ function S.draw(ctx, g, V)
 
   -- 详情
   local c = rows[sel] or {}
-  local by, bh = 300, 48
-  U.rect(g, x, by, w, bh)
-  U.text(g, x + 12, by + 26, tostring(c.name or "-"),
-    { size = "medium", valign = "middle", maxw = 220 })
-  U.text(g, x + w - 12, by + 26,
+  local by, bh = 252, 92
+  U.paper(g, x, by, w, bh)
+  U.text(g, x + 12, by + 14, tostring(c.name or "-"),
+    { size = "medium", maxw = 220 })
+  U.text(g, x + w - 12, by + 18,
     tostring(c.dept or "") .. (c.title and (" · " .. tostring(c.title)) or ""),
     { size = "small", align = "right", valign = "middle" })
-  U.hline(g, x + 8, by + 36, w - 16)
-  U.body(g, x + 12, by + 40, w - 24, 10,
+  U.body(g, x + 12, by + 46, w - 24, 40,
     tostring(c.note or c.desc or
       ("忠诚 " .. tostring(c.loyalty or 0) .. " · 才具 " .. tostring(c.skill or 0) ..
         "。差遣未定，可任可罢。")),

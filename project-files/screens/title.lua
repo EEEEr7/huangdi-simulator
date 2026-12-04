@@ -55,7 +55,7 @@ function S.draw(ctx, g, V)
   U.text(g, 32, 296, U.t(V, "title_scene_cap", "太和殿 · 御门听政"), { size = "small" })
   U.text(g, 32, 320, "在位 " .. tostring(gs.year or 1) .. " 年 · 春秋 " ..
     tostring(gs.age or 16), { size = "small" })
-  U.hline(g, 32, 344, 384)
+  U.hline(g, 32, 350, 384)
   U.text(g, 32, 356, "御笔亲批，一月一道折子。", { size = "small", maxw = 384 })
   U.text(g, 32, 378, "国势民心健康失守即终局。", { size = "small", maxw = 384 })
 
@@ -91,7 +91,7 @@ function S.draw(ctx, g, V)
   U.rowhit(hits, rx, 368, rw, 32, "action", "help")
 
   U.text(g, rx, 410, "年号 " .. ERAS[ei] .. " · 难度 " .. DIFFS[di], { size = "small" })
-  U.footer(g, U.hint(V, HINT), "v1.3.3")
+  U.footer(g, U.hint(V, HINT), "v1.3.5")
   return hits
 end
 

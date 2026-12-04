@@ -49,7 +49,7 @@ function S.draw(ctx, g, V)
     header = true, sidebar = false, tabs = false, hint = HINT, right = "规例",
   })
   U.text(g, 24, 52, "御览规例", { size = "medium", maxw = 300 })
-  U.hline(g, 24, 74, 752)
+  U.hline(g, 24, 76, 752)
   U.section(g, 24, 86, 240, "朝仪")
   U.section(g, 280, 86, 240, "身国")
   U.section(g, 536, 86, 240, "政务")

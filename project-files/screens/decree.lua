@@ -47,20 +47,20 @@ function S.draw(ctx, g, V)
 
   -- 下方详情
   local it = items[sel] or {}
-  local bx, by, bw, bh = x, 226, w, 150
+  local bx, by, bw, bh = x, 226, w, 140
   U.rect(g, bx, by, bw, bh)
-  U.text(g, bx + 12, by + 26, tostring(it.name or NAMES[sel] or "-"),
+  U.text(g, bx + 12, by + 8, tostring(it.name or NAMES[sel] or "-"),
     { size = "medium", valign = "middle", maxw = 300 })
-  U.text(g, bx + bw - 12, by + 26, tostring(it.tag or ""),
+  U.text(g, bx + bw - 12, by + 8, tostring(it.tag or ""),
     { size = "small", align = "right", valign = "middle" })
   U.hline(g, bx + 8, by + 36, bw - 16)
   U.body(g, bx + 12, by + 48, bw - 24, 44,
     tostring(it.hint or "此诏内容待定，尚未载入本纪。"), { size = "small" })
-  U.text(g, bx + 12, by + 120, "每月限颁一道，逾月作废。", { size = "small" })
+  U.text(g, bx + 12, by + 112, "每月限颁一道，逾月作废。", { size = "small" })
 
   local disabled = (n == 0) or (it.done == true)
-  U.bicon(ctx, g, x + bw - 160, 390, 160, 36, "act_seal", "颁诏", { selected = V.cursor == "decree" or V.sub == "issue", disabled = disabled })
-  if not disabled then U.rowhit(hits, x + bw - 160, 390, 160, 36, "ok", "decree") end
+  U.bicon(ctx, g, x + bw - 160, 372, 160, 34, "act_seal", "颁诏", { selected = V.cursor == "decree" or V.sub == "issue", disabled = disabled })
+  if not disabled then U.rowhit(hits, x + bw - 160, 372, 160, 34, "ok", "decree") end
 
   return hits
 end

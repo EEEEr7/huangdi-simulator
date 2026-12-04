@@ -85,7 +85,6 @@ function S.draw(ctx, g, V)
   local sub = fei and (tostring(row.rank or "") .. " · " .. tostring(row.family or ""))
     or (tostring(row.dept or "") .. (row.office ~= "" and (" · " .. row.office) or ""))
   U.text(g, x + w - 12, by + 24, sub, { size = "small", align = "right", valign = "middle" })
-  U.hline(g, x + 8, by + 34, w - 16)
   local bio = tostring(row.bio or "")
   if bio == "" then bio = "名册未录小传。" end
   U.body(g, x + 12, by + 40, w - 24, 66, bio, { size = "small", overflow = "ellipsis" })

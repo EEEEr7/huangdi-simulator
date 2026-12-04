@@ -236,7 +236,7 @@ function U.section(g, x, y, w, label)
   local lw = U.measure(f, label)
   local gap = 8
   if w - lw - gap > 0 then
-    U.hline(g, x + lw + gap, y + 9, w - lw - gap)
+    U.hline(g, x + lw + gap, y + 26, w - lw - gap)
   end
 end
 
@@ -423,7 +423,7 @@ function U.header(ctx, g, gs)
   for i = 1, #items do
     local label, v, ic = items[i][1], tonumber(items[i][2]) or 0, items[i][3]
     local vs = tostring(v)
-    U.text(g, right, 20, vs, { font = fs, align = "right", valign = "middle" })
+    U.text(g, right, 17, vs, { font = U.font("small"), align = "right", valign = "middle" })
     right = right - U.measure(fs, vs) - 5
     U.bar(g, right - 34, 16, 34, 8, v, 100)
     right = right - 34 - 5
@@ -434,8 +434,8 @@ function U.header(ctx, g, gs)
       right = right - 10
     end
   end
-  U.hline(g, 0, 32, U.W)
-  U.hline(g, 0, 36, U.W)
+  U.hline(g, 0, 33, U.W)
+  U.hline(g, 0, 37, U.W)
 end
 
 function U.footer(g, hint, right)
@@ -493,12 +493,12 @@ function U.sidebar(ctx, g, V, o)
   if type(side) == "table" then
     U.portrait(ctx, g, V, side.art or "p_emp", px, py, pw, ph)
     U.text(g, 12, 276, tostring(side.name or "—"), { size = "medium", maxw = 216 })
-    U.text(g, 12, 302, tostring(side.sub or ""), { size = "small", maxw = 216 })
-    U.hline(g, 12, 326, 216)
+    U.text(g, 12, 300, tostring(side.sub or ""), { size = "small", maxw = 216 })
+    U.hline(g, 12, 330, 216)
     local fs = U.font("small")
     local stats = side.stats or {}
     for i = 1, math.min(#stats, 3) do
-      local y = 342 + (i - 1) * 28
+      local y = 348 + (i - 1) * 28
       U.text(g, 12, y, tostring(stats[i][1]), { font = fs, valign = "middle", maxw = 90 })
       U.text(g, 112, y, tostring(stats[i][2]), { font = fs, valign = "middle", maxw = 116 })
     end
@@ -515,7 +515,7 @@ function U.sidebar(ctx, g, V, o)
   U.text(g, 12, 276, name, { size = "medium", maxw = 216 })
   U.text(g, 12, 302, "年号 " .. tostring(gs.era or "承平") ..
     " · 春秋 " .. tostring(gs.age or 16), { size = "small", maxw = 216 })
-  U.hline(g, 12, 326, 216)
+  U.hline(g, 12, 330, 216)
   local fs = U.font("small")
   for i = 1, #U.STATS do
     local it = U.STATS[i]
@@ -534,7 +534,18 @@ end
 function U.page(ctx, g, V, o)
   o = o or {}
   U.init(ctx)
-  g:clear(U.PAPER)
+  local BG = {} -- 场景化逐页重做中：先只用文字框架，避免背景压字
+  local bg = V and BG[V.screen]
+  local A = V and V.A
+  if bg and A and A.has and A.has(ctx, bg) then
+    A.draw(ctx, g, bg, 0, 0, U.W, U.H, { gray = true })
+    g:rect(0, 0, U.W, 38, { fill = true, color = U.PAPER })
+    g:rect(0, U.H - U.BOT, U.W, U.BOT, { fill = true, color = U.PAPER })
+    if o.sidebar ~= false then g:rect(0, 38, U.LEFT, U.H - U.TOP - U.BOT, { fill = true, color = U.PAPER }) end
+    if o.tabs ~= false then g:rect(U.CX, 38, U.CW, 34, { fill = true, color = U.PAPER }) end
+  else
+    g:clear(U.PAPER)
+  end
   local hits = {}
   if o.header ~= false then U.header(ctx, g, V and V.gs) end
   if o.sidebar ~= false then
@@ -560,6 +571,7 @@ end
 
 -- 折子卡：2px 框 + 反白标题条 28
 function U.card(g, x, y, w, h, title, tag)
+  U.paper(g, x + 2, y + 2, w - 4, h - 4)
   U.rect(g, x, y, w, h)
   U.fill(g, x + 2, y + 2, w - 4, 26)
   U.text(g, x + 10, y + 15, title or "", { size = "medium", color = U.PAPER, valign = "middle", maxw = w - 100 })

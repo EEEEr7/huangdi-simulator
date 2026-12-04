@@ -22,28 +22,27 @@ function S.draw(ctx, g, V)
   local hits = U.page(ctx, g, V, { tab = "court_list", hint = HINT })
   local x, w = 256, 524
 
-  U.section(g, x, 74, w - 140, "新科进士")
+  U.section(g, x, 78, w - 140, "新科进士")
   U.text(g, x + w, 78, "共 " .. tostring(#rows) .. " 人", { size = "small", align = "right" })
 
   if #rows == 0 then
     U.empty(g, x, 108, w, 120, "本科无人，来年再试。")
   else
     for i = 1, #rows do
-      local ry = 104 + (i - 1) * 34
+      local ry = 110 + (i - 1) * 32
       U.row(g, x, ry, w, 32, cells(rows[i]), { selected = (i == (V.cursor or 1)) })
       U.rowhit(hits, x, ry, w, 32, "select", i)
     end
   end
 
   local row = rows[V.cursor or 1] or {}
-  local by, bh = 214, 116
+  local by, bh = 214, 104
   U.rect(g, x, by, w, bh)
   U.text(g, x + 12, by + 24, tostring(row.name or "-"),
     { size = "medium", valign = "middle", maxw = 240 })
   U.text(g, x + w - 12, by + 24,
     tostring(row.dept or "") .. "部 · " .. tostring(row.office or "待授"),
     { size = "small", align = "right", valign = "middle" })
-  U.hline(g, x + 8, by + 36, w - 16)
   U.body(g, x + 12, by + 44, w - 24, 66, tostring(row.bio or "名册未录小传。"),
     { size = "small", overflow = "ellipsis" })
 
