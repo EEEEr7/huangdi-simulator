@@ -49,12 +49,12 @@ function S.draw(ctx, g, V)
   local it = items[sel] or {}
   local bx, by, bw, bh = x, 226, w, 140
   U.rect(g, bx, by, bw, bh)
-  U.text(g, bx + 12, by + 8, tostring(it.name or NAMES[sel] or "-"),
-    { size = "medium", valign = "middle", maxw = 300 })
-  U.text(g, bx + bw - 12, by + 8, tostring(it.tag or ""),
-    { size = "small", align = "right", valign = "middle" })
-  U.hline(g, bx + 8, by + 36, bw - 16)
-  U.body(g, bx + 12, by + 48, bw - 24, 44,
+  U.text(g, bx + 14, by + 12, tostring(it.name or NAMES[sel] or "-"),
+    { size = "medium", maxw = 300 })
+  U.text(g, bx + bw - 14, by + 16, tostring(it.tag or ""),
+    { size = "small", align = "right" })
+  U.hline(g, bx + 10, by + 44, bw - 20)
+  U.body(g, bx + 14, by + 52, bw - 28, 48,
     tostring(it.hint or "此诏内容待定，尚未载入本纪。"), { size = "small" })
   U.text(g, bx + 12, by + 112, "每月限颁一道，逾月作废。", { size = "small" })
 

@@ -494,7 +494,7 @@ function U.sidebar(ctx, g, V, o)
     U.portrait(ctx, g, V, side.art or "p_emp", px, py, pw, ph)
     U.text(g, 12, 276, tostring(side.name or "—"), { size = "medium", maxw = 216 })
     U.text(g, 12, 300, tostring(side.sub or ""), { size = "small", maxw = 216 })
-    U.hline(g, 12, 330, 216)
+    U.hline(g, 12, 332, 216)
     local fs = U.font("small")
     local stats = side.stats or {}
     for i = 1, math.min(#stats, 3) do
@@ -515,18 +515,17 @@ function U.sidebar(ctx, g, V, o)
   U.text(g, 12, 276, name, { size = "medium", maxw = 216 })
   U.text(g, 12, 302, "年号 " .. tostring(gs.era or "承平") ..
     " · 春秋 " .. tostring(gs.age or 16), { size = "small", maxw = 216 })
-  U.hline(g, 12, 330, 216)
+  U.hline(g, 12, 332, 216)
   local fs = U.font("small")
   for i = 1, #U.STATS do
     local it = U.STATS[i]
     local col = (i - 1) % 2
     local row = (i - 1) // 2
-    local x = 12 + col * 112
-    local y = 340 + row * 32
-    U.icon(ctx, g, it.icon, x, y - 9, 18, 18)
-    U.bar(g, x + 22, y - 3, 52, 7, st[it.key] or 0, 100)
-    U.text(g, x + 112, y, tostring(tonumber(st[it.key]) or 0),
-      { font = fs, align = "right", valign = "middle", maxw = 26 })
+    local x = 12 + col * 116
+    local y = 344 + row * 30
+    U.text(g, x, y, tostring(it.label or ""), { font = fs, valign = "middle", maxw = 64 })
+    U.text(g, x + 108, y, tostring(tonumber(st[it.key]) or 0),
+      { font = fs, align = "right", valign = "middle", maxw = 36 })
   end
 end
 
