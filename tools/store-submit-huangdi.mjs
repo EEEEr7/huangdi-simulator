@@ -85,7 +85,7 @@ console.log('workspace ok', JSON.stringify(created).slice(0, 120))
 await api(`/api/me/merchant/projects/${pid}`, 'PUT', {
   title: manifest.display_name, slug: '', subtitle: SUBTITLE, description: DESCRIPTION,
   category: 'game', releaseVersion: manifest.version,
-  releaseNotes: '1.3.8：改名为《当皇帝那些年》；诏令详情不再压框；左栏六维加中文标签；全部小图标改为 AI 生图重绘。',
+  releaseNotes: '1.3.9：改名为《当皇帝那些年》；诏令详情不再压框；左栏六维加中文标签；全部小图标改为 AI 生图重绘。',
   reviewNote: '单机应用，无联网；素材与文案已自检。',
   gameplay: GAMEPLAY, releaseMode: 'public', languages: ['zh-CN'],
   devices: ['ESP32S3_X4_CLA', 'ESP32S3_X4_TL'],
