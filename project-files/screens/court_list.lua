@@ -1,89 +1,80 @@
--- screens/court_list.lua —— 臣僚：朝臣名录、忠诚才具、任免与开科
--- 数据形状（gs）：court = { { name, dept, loyalty, skill, title }, … }
+-- screens/court_list.lua —— 臣僚（场景化：朝堂长廊 + 朝班名牒 + 立绘）
 local U = require("ui")
+local A = require("app.assets")
 local S = {}
 
-local HINT = "▲▼ 选人　名册 看全量　左右 页签"
-local PER = 5
-local SY, RY = 78, 100
+local MAX_ROW = 5
+local LX, LY, LW = 24, 96, 470
+local RH = 50
 
-local function court_of(gs)
-  local c = gs.court
-  if type(c) == "table" and #c > 0 then return c end
-  return {}
+local function safe(t) return type(t) == "table" and t or {} end
+
+local function icon_btn(ctx, g, hits, x, y, icon, cmd, arg, disabled, selected)
+  U.paper(g, x, y, 54, 54)
+  U.rect(g, x, y, 54, 54)
+  if selected then U.rect(g, x + 3, y + 3, 48, 48) end
+  local key = "ui_" .. icon .. "_24"
+  if disabled then
+    A.draw(ctx, g, key, x + 15, y + 15, 24, 24)
+    U.dashrect(g, x, y, 54, 54)
+  else
+    A.draw(ctx, g, key, x + 15, y + 15, 24, 24)
+    U.rowhit(hits, x, y, 54, 54, cmd, arg)
+  end
 end
 
 function S.draw(ctx, g, V)
   local gs = V.gs or {}
-  local hits = U.page(ctx, g, V, { tab = "court_list", hint = HINT })
-  local rows = court_of(gs)
-  local n = #rows
-  local x, w = 256, 524
-  local sel = tonumber(V.cursor) or tonumber(V.index) or 1
+  local hits = {}
+  A.draw(ctx, g, "bg_courtlist", 0, 0, 800, 480, { gray = true })
+  U.scene_tabs(ctx, g, V, hits)
+  U.scene_date(ctx, g, V, hits)
+
+  local rows = safe(gs.court)
+  local sel = tonumber(V.cursor) or 1
   if sel < 1 then sel = 1 end
-  if n > 0 and sel > n then sel = n end
+  if #rows > 0 and sel > #rows then sel = #rows end
+  local cur = rows[sel] or {}
 
-  U.section(g, x, SY, w - 140, "朝臣")
-  U.text(g, x + w, SY, "在册 " .. tostring(n) .. " 人", { size = "small", align = "right" })
-
-  if n == 0 then
-    U.empty(g, x, RY, w, 140, "朝中无臣，百事待举。可开科取士。")
-  else
-    local first = ((sel - 1) // PER) * PER + 1
-    local last = math.min(first + PER - 1, n)
-    for i = first, last do
-      local c = rows[i] or {}
-      local ry = RY + (i - first) * U.ROWH
-      U.row(g, x, ry, w, 26, {
-        { s = tostring(c.name or "-"), w = 112 },
-        { s = tostring(c.dept or "-"), w = 96 },
-        { s = "忠 " .. tostring(c.loyalty or 0), w = 84 },
-        { s = "才 " .. tostring(c.skill or 0), w = 84 },
-        { s = tostring(c.title or (c.chief and "主官" or "属官")), w = 96, align = "right" },
-      }, { selected = (i == sel) })
-      U.rowhit(hits, x, ry, w, 26, "select", i)
-    end
+  -- 左：朝班名牒
+  local first = ((sel - 1) // MAX_ROW) * MAX_ROW + 1
+  local last = math.min(first + MAX_ROW - 1, #rows)
+  for gi = first, last do
+    local i = gi - first + 1
+    local c = rows[gi] or {}
+    local y = LY + (i - 1) * RH
+    A.draw(ctx, g, "ui_scene_strip", LX, y, LW, 42)
+    if gi == sel then U.rect(g, LX - 2, y - 2, LW + 4, 46) end
+    U.text(g, LX + 16, y + 8, tostring(c.name or "-"), { size = "small", maxw = 96 })
+    U.text(g, LX + 116, y + 8, tostring(c.dept or "") .. "部", { size = "small", maxw = 56 })
+    U.text(g, LX + 178, y + 8, tostring(c.title or (c.chief and "主官" or "属官")), { size = "small", maxw = 104 })
+    U.text(g, LX + 284, y + 8, "忠 " .. tostring(c.loyalty or 0), { size = "small", maxw = 70 })
+    U.text(g, LX + 362, y + 8, "才 " .. tostring(c.ability or c.skill or 0), { size = "small", maxw = 70 })
+    U.rowhit(hits, LX - 2, y - 2, LW + 4, 46, "select", gi)
   end
 
-  -- 详情
-  local c = rows[sel] or {}
-  local by, bh = 252, 92
-  U.paper(g, x, by, w, bh)
-  U.text(g, x + 12, by + 14, tostring(c.name or "-"),
-    { size = "medium", maxw = 220 })
-  U.text(g, x + w - 12, by + 18,
-    tostring(c.dept or "") .. (c.title and (" · " .. tostring(c.title)) or ""),
-    { size = "small", align = "right", valign = "middle" })
-  U.body(g, x + 12, by + 46, w - 24, 40,
-    tostring(c.note or c.desc or
-      ("忠诚 " .. tostring(c.loyalty or 0) .. " · 才具 " .. tostring(c.skill or 0) ..
-        "。差遣未定，可任可罢。")),
-    { size = "small" })
+  -- 右：立绘 + 名牒
+  local art = tostring(cur.art or "m1")
+  U.portrait(ctx, g, V, art, 536, 90, 236, 292)
+  A.draw(ctx, g, "ui_scene_strip", 512, 392, 280, 46)
+  U.text(g, 530, 398, tostring(cur.name or "—"), { size = "medium", maxw = 130 })
+  U.text(g, 786, 402,
+    tostring(cur.dept or "") .. " · " .. tostring(cur.title or (cur.chief and "主官" or "属官")),
+    { size = "small", align = "right", maxw = 130 })
 
-  -- 任免
-  local btns = {
-    { label = "任命", icon = "act_ok", arg = "appoint" },
-    { label = "罢免", icon = "act_back", arg = "dismiss" },
-    { label = "赏赐", icon = "act_coin", arg = "reward" },
-    { label = "查办", icon = "act_sword", arg = "impeach" },
-  }
-  local bw, gap = 124, 8
-  local ok = (n > 0)
-  for i = 1, #btns do
-    local bx = x + (i - 1) * (bw + gap)
-    U.bicon(ctx, g, bx, 358, bw, 32, btns[i].icon, btns[i].label, { disabled = not ok })
-    if ok then U.rowhit(hits, bx, 358, bw, 32, "action", btns[i].arg) end
+  -- 底部：七枚事件按钮
+  local bx = 24
+  local function b(icon, cmd, arg, disabled, selected)
+    icon_btn(ctx, g, hits, bx, 412, icon, cmd, arg, disabled, selected)
+    bx = bx + 60
   end
-  U.bicon(ctx, g, x, 398, 148, 32, "act_book", "开科取士", {})
-  U.rowhit(hits, x, 398, 148, 32, "ok", "keju")
-  U.bicon(ctx, g, x + 156, 398, 96, 32, "act_portrait", "画像", { disabled = not ok })
-  if ok then
-    U.rowhit(hits, x + 156, 398, 96, 32, "action", "person:m:" .. tostring(sel))
-  end
-  U.bicon(ctx, g, x + 260, 398, 110, 32, "act_roster", "名册", {})
-  U.rowhit(hits, x + 260, 398, 110, 32, "action", "roster:wen")
-  U.text(g, x + w, 462, "三年一科 · 名册四百",
-    { size = "small", align = "right", valign = "middle", maxw = 300 })
+  b("act_ok", "action", "appoint", #rows == 0)
+  b("act_back", "action", "dismiss", #rows == 0)
+  b("act_coin", "action", "reward", #rows == 0)
+  b("act_sword", "action", "impeach", #rows == 0)
+  b("act_book", "ok", "keju")
+  b("act_portrait", "action", "person:m:" .. tostring(sel), #rows == 0)
+  b("act_roster", "action", "roster:wen")
   return hits
 end
 

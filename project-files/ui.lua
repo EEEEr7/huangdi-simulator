@@ -632,4 +632,34 @@ function U.dispatch(ctx, g, V)
   return {}
 end
 
+
+-- ── 场景化公共件（朝会/后宫/臣僚共用）─────────────────────────────
+U.SCENE_TABS = {
+  { key = "court",      icon = "ui_tab_court_24" },
+  { key = "decree",     icon = "ui_tab_decree_24" },
+  { key = "harem",      icon = "ui_tab_harem_24" },
+  { key = "court_list", icon = "ui_tab_courtlist_24" },
+  { key = "war",        icon = "ui_tab_war_24" },
+}
+
+function U.scene_tabs(ctx, g, V, hits)
+  local A = require("app.assets")
+  for i = 1, #U.SCENE_TABS do
+    local t = U.SCENE_TABS[i]
+    local tx = 470 + (i - 1) * 66
+    U.paper(g, tx, 8, 58, 34)
+    U.rect(g, tx, 8, 58, 34)
+    A.draw(ctx, g, t.icon, tx + 17, 13, 24, 24, { invert = (V.screen == t.key) })
+    U.rowhit(hits, tx, 8, 58, 34, "tab", t.key)
+  end
+end
+
+function U.scene_date(ctx, g, V, hits)
+  local A = require("app.assets")
+  A.draw(ctx, g, "ui_scene_plaque", 8, 4, 292, 46)
+  local d = (V.gs and V.gs.derived) or {}
+  U.text(g, 62, 16, tostring(d.date_text or "承平 1 年 · 正月"):gsub(" · ", " "), { size = "small", maxw = 240 })
+  U.rowhit(hits, 8, 4, 292, 46, "action", "back_title")
+end
+
 return U
