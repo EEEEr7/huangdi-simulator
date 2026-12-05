@@ -62,7 +62,7 @@ const snapshot = {
   assets, presentation,
 }
 
-const SUBTITLE = '一部冷峻的宫廷账簿'
+const SUBTITLE = '每月一道折子，治国·后宫·军国'
 const DESCRIPTION = [
   '你是十六岁的新君，承平元年登基。国库空虚，边患未平，百官各怀心思。',
   '每月一道折子：黄河决口、赤地千里、两党相攻、后宫选秀、臣僚任免。每一次批红都要拿银两、粮草、民心去换。',
@@ -83,9 +83,9 @@ const created = await api(`/api/workspaces/${pid}`, 'PUT', {
 console.log('workspace ok', JSON.stringify(created).slice(0, 120))
 
 await api(`/api/me/merchant/projects/${pid}`, 'PUT', {
-  title: '皇帝成长计划', slug: '', subtitle: SUBTITLE, description: DESCRIPTION,
+  title: manifest.display_name, slug: '', subtitle: SUBTITLE, description: DESCRIPTION,
   category: 'game', releaseVersion: manifest.version,
-  releaseNotes: '1.3.1：皇帝立绘换为漫画正脸；商城封面改为明亮纸底红金版；名册与科举同 1.3.0。',
+  releaseNotes: '1.3.8：改名为《当皇帝那些年》；诏令详情不再压框；左栏六维加中文标签；全部小图标改为 AI 生图重绘。',
   reviewNote: '单机应用，无联网；素材与文案已自检。',
   gameplay: GAMEPLAY, releaseMode: 'public', languages: ['zh-CN'],
   devices: ['ESP32S3_X4_CLA', 'ESP32S3_X4_TL'],

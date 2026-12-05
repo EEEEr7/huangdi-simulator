@@ -1,4 +1,4 @@
--- index.lua —— 皇帝成长计划 · 横屏 800×480
+-- index.lua —— 当皇帝那些年 · 横屏 800×480
 -- 启动 / 路由（按键·触摸）/ 月循环 / 存档；界面全部由 ui.lua 与 screens/*.lua 绘制。
 local U = require("ui")
 local G = require("lib.game")

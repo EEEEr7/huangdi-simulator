@@ -61,9 +61,9 @@ function S.draw(ctx, g, V)
 
   -- 右侧：标题与选择
   local rx, rw = 440, 336
-  U.text(g, rx, 50, U.t(V, "game_title", "皇帝成长计划"), { size = "large" })
-  U.text(g, rx, 92, U.t(V, "game_sub", "一部冷峻的宫廷账簿"), { size = "small" })
-  U.hline(g, rx, 116, rw)
+  U.text(g, rx, 50, U.t(V, "game_title", "当皇帝那些年"), { size = "large" })
+  U.text(g, rx, 92, U.t(V, "game_sub", "每月一道折子，治国·后宫·军国"), { size = "small" })
+  U.hline(g, rx, 122, rw)
 
   U.text(g, rx, 130, "年号", { size = "small" })
   for i = 1, #ERAS do
@@ -91,7 +91,7 @@ function S.draw(ctx, g, V)
   U.rowhit(hits, rx, 368, rw, 32, "action", "help")
 
   U.text(g, rx, 410, "年号 " .. ERAS[ei] .. " · 难度 " .. DIFFS[di], { size = "small" })
-  U.footer(g, U.hint(V, HINT), "v1.3.7")
+  U.footer(g, U.hint(V, HINT), "v1.3.8")
   return hits
 end
 

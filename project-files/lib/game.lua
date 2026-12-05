@@ -1,4 +1,4 @@
--- lib/game.lua：皇帝成长计划·规则（纯 Lua、纯整数、禁止 ctx，≤400 行）
+-- lib/game.lua：当皇帝那些年·规则（纯 Lua、纯整数、禁止 ctx，≤400 行）
 -- 数值口径见 docs/01-design.md §2/§3；小数公式改整数等价式，万贯/万石四舍五入。
 -- 存档不含浮点：数值一律 int()，save_view 输出可 JSON 化的纯表（无函数/无环、深度≤6）。
 local RNG = require("lib.rng")
