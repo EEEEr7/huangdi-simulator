@@ -86,8 +86,8 @@ function S.draw(ctx, g, V)
 
   if res then
     scroll_panel(ctx, g, 120, 120, 560, 190)
-    U.text(g, 150, 140, "批红", { size = "medium", maxw = 120 })
-    U.body(g, 150, 176, 500, 100, tostring(res), { size = "small" })
+    U.text(g, 162, 146, "批红", { size = "medium", maxw = 120 })
+    U.body(g, 162, 180, 470, 84, tostring(res), { size = "small" })
     seal_button(ctx, g, hits, 690, 380, "ok", "continue")
     return hits
   end
@@ -97,17 +97,17 @@ function S.draw(ctx, g, V)
 
   if not ev then
     scroll_panel(ctx, g, 120, 150, 560, 160)
-    U.body(g, 150, 180, 500, 90, U.t(V, "court_empty", EMPTY), { size = "medium" })
+    U.body(g, 162, 186, 470, 76, U.t(V, "court_empty", EMPTY), { size = "medium" })
     seal_button(ctx, g, hits, 690, 380, "ok", "next_month")
     U.text(g, 150, 330, "本月无事　按玉玺入下月", { size = "small", maxw = 400 })
     return hits
   end
 
   scroll_panel(ctx, g, 110, 96, 580, 176)
-  U.text(g, 152, 110, tostring(ev.title or "奏折"), { size = "medium", maxw = 380 })
-  U.text(g, 612, 112, tostring(ev.tag or ""), { size = "small", align = "right", maxw = 64 })
+  U.text(g, 162, 128, tostring(ev.title or "奏折"), { size = "medium", maxw = 360 })
+  U.text(g, 606, 132, tostring(ev.tag or ""), { size = "small", align = "right", maxw = 60 })
   local body = tostring(ev.text or ev.body or ev.desc or "")
-  U.body(g, 152, 146, 500, 108, body, { size = "small" })
+  U.body(g, 162, 158, 470, 86, body, { size = "small" })
 
   local choices = type(ev.choices) == "table" and ev.choices or {}
   local cur = tonumber(V.cursor) or 1
